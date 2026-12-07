@@ -9,3 +9,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+ged:
+  jwt:
+    # Au moins 32 caractères. Sans cette variable, l'application refuse de démarrer.
+    secret: ${JWT_SECRET:}
+    lifetime: 2h
