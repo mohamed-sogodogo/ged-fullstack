@@ -402,7 +402,7 @@ export class UploadComponent {
     return filename
       .replace(/\.[^/.]+$/, '')
       .replace(/[_-]/g, ' ')
-      .replace(/\b\w/g, (l) => l.toUpperCase());
+      .replace(/(^|\s)\p{L}/gu, (start) => start.toUpperCase());
   }
 
   removeDocument(docId: string): void {

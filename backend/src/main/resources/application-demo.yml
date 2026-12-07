@@ -1,0 +1,4 @@
+ged:
+  jwt:
+    # Nouveau secret à chaque démarrage : aucun secret dans le dépôt, mais il faut se reconnecter.
+    secret: ${random.uuid}${random.uuid}

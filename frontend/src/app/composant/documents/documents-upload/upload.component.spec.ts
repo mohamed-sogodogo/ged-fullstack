@@ -56,4 +56,12 @@ describe('UploadComponent', () => {
     await component.uploadAllDocuments();
     expect(upload.calls.allArgs().map(([file]) => file.name)).toEqual(['releve-b.pdf']);
   });
+
+  it('propose un nom lisible pour un fichier accentué', () => {
+    const component = fixture.componentInstance;
+    const file = new File(['x'], 'relevé_été-2026.pdf', { type: 'application/pdf' });
+    component.onFileSelected({ target: { files: [file], value: '' } });
+
+    expect(component.documentsToUpload[0].name).toBe('Relevé Été 2026');
+  });
 });

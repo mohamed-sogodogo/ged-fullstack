@@ -1,0 +1,48 @@
+# Démonstration locale : les ports ne sont ouverts que sur cette machine.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ged
+      POSTGRES_USER: ged
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ged}
+    volumes:
+      - db:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: pg_isready -U ged -d ged
+      interval: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  backend:
+    build: backend
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://db:5432/ged
+      DB_USER: ged
+      DB_PASSWORD: ${DB_PASSWORD:-ged}
+      MAIL_HOST: mailpit
+    volumes:
+      - files:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: frontend
+    ports:
+      - "127.0.0.1:${GED_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db:
+  files:
