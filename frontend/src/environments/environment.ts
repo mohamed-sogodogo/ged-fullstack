@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:3001/api'
+  // Même origine que le front : proxy Angular en développement, Nginx dans Docker.
+  apiUrl: '/api',
 };

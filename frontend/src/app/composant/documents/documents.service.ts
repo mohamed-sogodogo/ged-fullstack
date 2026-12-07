@@ -50,11 +50,6 @@ export interface DocumentPage {
 
 /* ==================== Helpers (hors classe) ==================== */
 
-/** SQLite renvoie des dates UTC sans fuseau (« 2026-01-09 23:30:00 »). */
-const SQLITE_UTC_DATE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
-
-const toDate = (value: string) =>
-  new Date(SQLITE_UTC_DATE.test(value) ? `${value.replace(' ', 'T')}Z` : value);
 
 function firstOf<T>(...vals: (T | undefined | null | '')[]): T | undefined {
   return vals.find((v) => v !== undefined && v !== null && v !== '') as T | undefined;
@@ -130,8 +125,8 @@ export class DocumentService {
       fileName: firstOf<string>(apiDoc?.originalName, apiDoc?.fileName) ?? name,
       type: getFileTypeFromMime(mime),
       size,
-      uploadDate: toDate(created),
-      lastModified: toDate(updated),
+      uploadDate: new Date(created),
+      lastModified: new Date(updated),
       category: categoryName,
       uploadedBy: apiDoc?.uploadedBy ?? '',
       tags: apiDoc?.tags ?? [],
@@ -175,7 +170,7 @@ export class DocumentService {
     if (metadata.categoryId) formData.append('categoryId', metadata.categoryId.toString());
     if (metadata.tags) formData.append('tags', metadata.tags);
 
-    return this.apiService.upload<Record<string, unknown>>('/documents/upload', formData).pipe(
+    return this.apiService.post<Record<string, unknown>>('/documents', formData).pipe(
       map((response) => {
         this.changesSubject.next();
         return response?.['document'] ?? response;

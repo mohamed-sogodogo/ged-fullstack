@@ -1,5 +1,7 @@
 <div class="app-layout">
-  <app-sidebar></app-sidebar>
+  @if (user()) {
+    <app-sidebar></app-sidebar>
+  }
   <main class="main-content">
     <router-outlet></router-outlet>
   </main>

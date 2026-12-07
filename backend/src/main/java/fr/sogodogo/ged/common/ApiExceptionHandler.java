@@ -35,6 +35,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         var response = super.handleExceptionInternal(exception, body, headers, status, request);
         if (response != null && response.getBody() instanceof ProblemDetail problem) {
             problem.setProperty("code", codeFor(status));
+            // Spring décrit ces deux erreurs en anglais, et le front affiche le détail.
+            if (status.value() == 400) problem.setDetail("Demande invalide. Vérifiez les informations saisies.");
+            if (status.value() == 413) problem.setDetail("Le fichier dépasse 10 Mo.");
         }
         return response;
     }

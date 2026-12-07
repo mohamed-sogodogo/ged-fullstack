@@ -89,11 +89,11 @@
       </nz-avatar>
 
       <div class="user-details" *ngIf="!isCollapsed">
-        <div class="user-name" nz-typography *ngIf="currentUser">
-          <strong>{{ currentUser.firstName }} {{ currentUser.lastName }}</strong>
+        <div class="user-name" nz-typography *ngIf="currentUser() as user">
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
         </div>
-        <div class="user-role" nz-typography nzType="secondary" *ngIf="currentUser">
-          {{ currentUser.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
+        <div class="user-role" nz-typography nzType="secondary" *ngIf="currentUser() as user">
+          {{ user.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
         </div>
       </div>
 
@@ -102,6 +102,7 @@
         nzType="text"
         nzSize="small"
         class="logout-btn"
+        aria-label="Se déconnecter"
         *ngIf="!isCollapsed"
         nz-tooltip
         nzTooltipTitle="Se déconnecter"

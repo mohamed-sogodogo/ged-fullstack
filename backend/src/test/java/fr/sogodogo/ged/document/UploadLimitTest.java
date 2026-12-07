@@ -33,7 +33,7 @@ class UploadLimitTest {
 
         var refused = upload(bearer, TEN_MEGABYTES + 1);
         assertThat(refused.statusCode()).isEqualTo(413);
-        assertThat(refused.body()).contains("FILE_TOO_LARGE");
+        assertThat(refused.body()).contains("FILE_TOO_LARGE", "Le fichier dépasse 10 Mo.");
     }
 
     private HttpResponse<String> upload(String bearer, int size) throws Exception {

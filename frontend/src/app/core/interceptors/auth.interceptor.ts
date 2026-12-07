@@ -1,18 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { ApiService } from '../../services/api.service';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../auth/auth.service';
 
+/** Ajoute le jeton aux appels de l'API, et à eux seuls. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const apiService = inject(ApiService);
-  const token = apiService.getToken();
+  const token = inject(AuthService).token;
+  if (!token || !req.url.startsWith(`${environment.apiUrl}/`)) return next(req);
 
-  if (!token) {
-    return next(req);
-  }
-
-  const authReq = req.clone({
-    setHeaders: { Authorization: `Bearer ${token}` },
-  });
-
-  return next(authReq);
+  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
 };

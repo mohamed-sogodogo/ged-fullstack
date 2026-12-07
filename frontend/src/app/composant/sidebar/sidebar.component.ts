@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -10,6 +10,7 @@ import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzSpaceModule } from 'ng-zorro-antd/space';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -33,15 +34,11 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
   host: { '[class.collapsed]': 'isCollapsed' },
 })
 export class SidebarComponent {
+  private auth = inject(AuthService);
+
   isCollapsed = false;
   isMobileOpen = false;
-  currentUser = {
-    firstName: 'Admin',
-    lastName: 'User',
-    role: 'admin'
-  };
-
-  constructor() {}
+  readonly currentUser = this.auth.user;
 
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
@@ -57,6 +54,6 @@ export class SidebarComponent {
   }
 
   logout(): void {
-    console.log('Logout - À implémenter plus tard');
+    this.auth.logout();
   }
 }

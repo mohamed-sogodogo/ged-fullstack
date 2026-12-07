@@ -42,15 +42,6 @@ describe('DocumentService', () => {
     );
   });
 
-  it('lit les dates du serveur en UTC', () => {
-    let documents: Document[] = [];
-    service.getDocuments().subscribe((value) => (documents = value));
-    flushList([{ uuid: '1', createdAt: '2026-01-09 23:30:00', updatedAt: '2026-01-10T08:00:00Z' }]);
-
-    expect(documents[0].uploadDate.toISOString()).toBe('2026-01-09T23:30:00.000Z');
-    expect(documents[0].lastModified.toISOString()).toBe('2026-01-10T08:00:00.000Z');
-  });
-
   it("n'annonce pas de succès quand la suppression échoue", () => {
     service.getDocuments().subscribe();
     flushList();
@@ -77,7 +68,7 @@ describe('DocumentService', () => {
     const onError = jasmine.createSpy('error');
 
     service.uploadDocument(new File(['x'], 'x.txt'), { displayName: 'x' }).subscribe({ error: onError });
-    http.expectOne(`${api}/upload`).flush(null, failure);
+    http.expectOne({ method: 'POST', url: api }).flush(null, failure);
 
     expect(onError).toHaveBeenCalled();
   });

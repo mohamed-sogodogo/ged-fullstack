@@ -1,31 +1,35 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+
+const DEFAULT_MESSAGES: Record<number, string> = {
+  0: 'Impossible de contacter le serveur. Vérifiez votre connexion.',
+  400: 'Demande invalide. Vérifiez les informations saisies.',
+  403: 'Accès refusé.',
+  404: 'Ressource introuvable.',
+  413: 'Fichier trop volumineux.',
+  500: 'Erreur serveur. Veuillez réessayer.',
+  502: 'Service indisponible. Veuillez réessayer.',
+};
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const message = inject(NzMessageService);
+  const auth = inject(AuthService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      switch (error.status) {
-        case 0:
-          message.error('Impossible de contacter le serveur. Vérifiez votre connexion.');
-          break;
-        case 401:
-          message.error('Session expirée. Veuillez vous reconnecter.');
-          break;
-        case 403:
-          message.error('Accès refusé.');
-          break;
-        case 404:
-          message.error('Ressource introuvable.');
-          break;
-        case 500:
-          message.error('Erreur serveur. Veuillez réessayer.');
-          break;
-        default:
-          message.error(`Erreur inattendue (${error.status}).`);
+      if (error.status !== 401) {
+        message.error(
+          error.error?.detail ??
+            DEFAULT_MESSAGES[error.status] ??
+            `Erreur inattendue (${error.status}).`
+        );
+      } else if (auth.user()) {
+        // Sans session, le 401 vient de la page de connexion, qui affiche sa propre erreur.
+        message.error('Session expirée. Veuillez vous reconnecter.');
+        auth.expire();
       }
       return throwError(() => error);
     })

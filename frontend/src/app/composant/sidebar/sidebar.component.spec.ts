@@ -9,11 +9,16 @@ describe('SidebarComponent', () => {
   let element: HTMLElement;
 
   beforeEach(() => {
+    const user = { uuid: '1', email: 'a@example.test', firstName: 'Alice', lastName: 'Test', role: 'user' };
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    localStorage.setItem('ged_session', JSON.stringify({ token: 'jeton', expiresAt, user }));
     TestBed.configureTestingModule({ imports: [SidebarComponent], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     fixture = TestBed.createComponent(SidebarComponent);
     element = fixture.nativeElement;
     fixture.detectChanges();
   });
+
+  afterEach(() => localStorage.clear());
 
   function click(selector: string): void {
     element.querySelector<HTMLElement>(selector)!.click();
@@ -36,5 +41,14 @@ describe('SidebarComponent', () => {
   it('réduit la largeur réservée quand le menu est replié', () => {
     click('.collapse-btn');
     expect(element.classList).toContain('collapsed');
+  });
+
+  it("affiche l'utilisateur connecté et le déconnecte", () => {
+    const footer = element.querySelector('.sidebar-footer')!;
+    expect(footer.textContent).toContain('Alice Test');
+    expect(footer.textContent).toContain('Utilisateur');
+
+    click('.logout-btn');
+    expect(localStorage.getItem('ged_session')).toBeNull();
   });
 });
