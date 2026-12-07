@@ -9,9 +9,22 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 100
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+server:
+  tomcat:
+    # Lit la fin d'un envoi refusé, pour que le client reçoive bien l'erreur 413.
+    max-swallow-size: 50MB
 
 ged:
   jwt:
     # Au moins 32 caractères. Sans cette variable, l'application refuse de démarrer.
     secret: ${JWT_SECRET:}
     lifetime: 2h
+  storage:
+    directory: ${STORAGE_DIR:data/files}

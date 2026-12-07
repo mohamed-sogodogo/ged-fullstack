@@ -1,3 +1,5 @@
 ged:
   jwt:
     secret: secret-utilise-uniquement-par-les-tests
+  storage:
+    directory: target/test-files
