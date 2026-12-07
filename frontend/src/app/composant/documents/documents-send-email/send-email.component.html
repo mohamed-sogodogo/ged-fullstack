@@ -1,0 +1,86 @@
+<nz-modal
+  [(nzVisible)]="isVisible"
+  nzTitle="Envoyer par email"
+  [nzCentered]="true"
+  [nzOkLoading]="sending"
+  nzOkText="Envoyer"
+  nzCancelText="Annuler"
+  (nzOnOk)="onSubmit()"
+  (nzOnCancel)="closeEmailModal()"
+  [nzWidth]="600"
+>
+  <ng-container *nzModalContent>
+    <form [formGroup]="emailForm" nz-form>
+      <div class="documents-section">
+        <h3>Document(s) à envoyer</h3>
+
+        <div
+          *ngIf="
+            selectedDocuments && selectedDocuments.length > 0;
+            else noDocuments
+          "
+          class="documents-list"
+        >
+          <div *ngFor="let doc of selectedDocuments" class="document-item">
+            <span
+              nz-icon
+              nzType="file-text"
+              nzTheme="outline"
+              class="doc-icon"
+            ></span>
+
+            <div class="doc-info">
+              <strong>{{ doc.name }}</strong>
+              <span class="doc-size">{{ formatFileSize(doc.size) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noDocuments>
+          <p>Aucun document sélectionné</p>
+        </ng-template>
+
+        <div class="size-info">
+          Taille totale: <strong>{{ formatFileSize(getTotalSize()) }}</strong>
+        </div>
+      </div>
+
+      <nz-divider></nz-divider>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Destinataire</nz-form-label>
+        <nz-form-control nzErrorTip="Veuillez entrer une adresse email valide">
+          <input
+            nz-input
+            type="email"
+            formControlName="recipient"
+            placeholder="email@example.com"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Objet</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            formControlName="subject"
+            placeholder="Objet de l'email"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Message</nz-form-label>
+        <nz-form-control nzErrorTip="Veuillez entrer un message">
+          <textarea
+            nz-input
+            formControlName="message"
+            placeholder="Votre message..."
+            [rows]="4"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

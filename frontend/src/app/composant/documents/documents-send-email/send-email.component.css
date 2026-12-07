@@ -1,0 +1,86 @@
+.documents-section {
+  margin-bottom: 20px;
+}
+
+.documents-section h3 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.documents-list {
+  margin-bottom: 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.document-item:last-child {
+  border-bottom: none;
+}
+
+.doc-icon {
+  font-size: 16px;
+  color: #1890ff;
+  flex-shrink: 0;
+}
+
+.doc-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doc-info strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-size {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.size-info {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.65);
+  text-align: right;
+}
+
+nz-form-item {
+  margin-bottom: 16px;
+}
+
+nz-form-item:last-child {
+  margin-bottom: 0;
+}
+
+textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
+form {
+  display: block;
+  width: 100%;
+}

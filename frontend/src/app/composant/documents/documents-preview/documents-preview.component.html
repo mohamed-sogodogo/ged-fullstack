@@ -1,0 +1,479 @@
+<nz-modal
+  [(nzVisible)]="isVisible"
+  (nzOnCancel)="closePreview()"
+  [nzFooter]="null"
+  [nzWidth]="isFullscreen ? '100%' : 800"
+  [nzWrapClassName]="isFullscreen ? 'fullscreen-modal' : ''"
+  [nzBodyStyle]="{ 
+    padding: '0', 
+    height: isFullscreen ? '100vh' : 'calc(90vh - 120px)',
+    display: 'flex',
+    flexDirection: 'column'
+  }"
+>
+  <!-- HEADER -->
+  <ng-template nzModalTitle>
+    <div class="preview-header" [class.hidden]="isFullscreen">
+      <!-- Gauche : icône/badge + titre/méta -->
+      <nz-space align="center" class="preview-title">
+        <ng-container *ngIf="isPdf; else badgeType">
+          <nz-avatar nzSize="large" nzIcon="file-pdf"></nz-avatar>
+        </ng-container>
+        <ng-template #badgeType>
+          <nz-badge
+            [nzStatus]="getFileTypeBadgeClass()"
+            [nzText]="getFileTypeLabel()"
+          ></nz-badge>
+        </ng-template>
+
+        <nz-space direction="vertical" class="title-info">
+          <h5 nz-typography class="file-name">{{ fileName }}</h5>
+          <p nz-typography nzType="secondary" class="file-meta">
+            <nz-badge
+              [nzStatus]="getFileTypeBadgeClass()"
+              [nzText]="getFileTypeLabel()"
+            ></nz-badge>
+            · {{ formatFileSize(fileSize) }} · {{ getCurrentTime() }}
+          </p>
+        </nz-space>
+      </nz-space>
+
+      <!-- Droite : contrôles -->
+      <nz-space class="preview-controls" align="center">
+        <ng-container *ngIf="isPdf || isImage">
+          <nz-space align="center" nzSize="small">
+            <button
+              nz-button
+              nzType="text"
+              nzShape="circle"
+              (click)="resetZoom()"
+              title="Zoom 100%"
+            >
+              <i nz-icon nzType="reload"></i>
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzShape="circle"
+              (click)="zoomOut()"
+              [disabled]="zoom <= 0.5"
+              title="Zoom −"
+            >
+              <i nz-icon nzType="zoom-out"></i>
+            </button>
+            <span
+              nz-typography
+              class="zoom-level"
+              (click)="resetZoom()"
+              title="Reset zoom"
+            >
+              {{ zoom * 100 | number : "1.0-0" }}%
+            </span>
+            <button
+              nz-button
+              nzType="text"
+              nzShape="circle"
+              (click)="zoomIn()"
+              [disabled]="zoom >= 3"
+              title="Zoom +"
+            >
+              <i nz-icon nzType="zoom-in"></i>
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzShape="circle"
+              (click)="rotateLeft()"
+              title="Rotation ←"
+            >
+              <i nz-icon nzType="rotate-left"></i>
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzShape="circle"
+              (click)="rotateRight()"
+              title="Rotation →"
+            >
+              <i nz-icon nzType="rotate-right"></i>
+            </button>
+          </nz-space>
+        </ng-container>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="downloadFile()"
+          title="Télécharger"
+        >
+          <i nz-icon nzType="download"></i>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="toggleFullscreen()"
+          title="Plein écran"
+        >
+          <i nz-icon [nzType]="isFullscreen ? 'compress' : 'expand'"></i>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="closePreview()"
+          title="Fermer"
+        >
+          <i nz-icon nzType="close"></i>
+        </button>
+      </nz-space>
+    </div>
+  </ng-template>
+  <!-- FLOATING TOOLBAR -->
+  <div
+    class="floating-toolbar"
+    *ngIf="isFullscreen"
+    [class.visible]="showFloatingToolbar"
+  >
+    <nz-space
+      nzJustify="space-between"
+      nzAlign="center"
+      class="toolbar-content"
+      style="width: 100%"
+    >
+      <span class="document-name">{{ fileName }}</span>
+
+      <nz-space nzAlign="center" nzSize="small">
+        <ng-container *ngIf="isPdf || isImage">
+          <button
+            nz-button
+            nzType="text"
+            nzShape="circle"
+            (click)="zoomOut()"
+            [disabled]="zoom <= 0.5"
+            title="Zoom −"
+          >
+            <i nz-icon nzType="zoom-out"></i>
+          </button>
+          <span
+            nz-typography
+            class="toolbar-zoom"
+            (click)="resetZoom()"
+            title="Reset zoom"
+          >
+            {{ zoom * 100 | number : "1.0-0" }}%
+          </span>
+          <button
+            nz-button
+            nzType="text"
+            nzShape="circle"
+            (click)="zoomIn()"
+            [disabled]="zoom >= 3"
+            title="Zoom +"
+          >
+            <i nz-icon nzType="zoom-in"></i>
+          </button>
+        </ng-container>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="downloadFile()"
+          title="Télécharger"
+        >
+          <i nz-icon nzType="download"></i>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="toggleFullscreen()"
+          title="Plein écran"
+        >
+          <i nz-icon [nzType]="isFullscreen ? 'compress' : 'expand'"></i>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzShape="circle"
+          (click)="closePreview()"
+          title="Fermer"
+        >
+          <i nz-icon nzType="close"></i>
+        </button>
+      </nz-space>
+    </nz-space>
+  </div>
+  <ng-template nzModalContent>
+    <div
+      class="preview-content"
+      (mousemove)="onMouseMove()"
+      (mouseleave)="onMouseLeave()"
+    >
+      <!-- LOADING -->
+      <ng-container *ngIf="isLoading">
+        <div class="preview-loading">
+          <nz-spin nzSize="large" [nzTip]="loadingMessage"></nz-spin>
+          <div
+            *ngIf="isOfficeDocument"
+            class="office-progress"
+            style="margin-top: 16px"
+          >
+            <nz-progress
+              nzType="line"
+              [nzPercent]="loadingProgress"
+              nzSize="small"
+              nzStatus="active"
+              [nzStrokeWidth]="6"
+              [nzShowInfo]="false"
+            >
+            </nz-progress>
+            <p nz-typography nzType="secondary" class="loading-detail">
+              {{ loadingProgress }}% - Préparation de la prévisualisation...
+            </p>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ERROR -->
+      <ng-container *ngIf="hasError">
+        <div class="preview-error">
+          <div class="error-icon">
+            <i
+              nz-icon
+              nzType="close-circle"
+              nzTheme="outline"
+              nzSize="large"
+            ></i>
+          </div>
+          <h3>Impossible de prévisualiser ce document</h3>
+          <p class="error-message">{{ errorMessage }}</p>
+          <nz-collapse *ngIf="errorDetails" class="error-details">
+            <nz-collapse-panel nzHeader="Détails techniques">
+              <pre>{{ errorDetails }}</pre>
+            </nz-collapse-panel>
+          </nz-collapse>
+          <div class="error-actions">
+            <nz-space>
+              <button
+                nz-button
+                nzType="primary"
+                *ngIf="canRetry"
+                (click)="retryLoad()"
+              >
+                <i nz-icon nzType="sync"></i> Réessayer
+              </button>
+              <button nz-button nzType="default" (click)="downloadFile()">
+                <i nz-icon nzType="download"></i> Télécharger quand même
+              </button>
+            </nz-space>
+          </div>
+        </div>
+      </ng-container>
+      <!-- PDF PREVIEW -->
+      <ng-container *ngIf="!isLoading && !hasError && isPdf">
+        <div class="pdf-container">
+          <div
+            class="pdf-wrapper"
+            [style.transform]="getPdfTransform()"
+            style="transform-origin: center center"
+          >
+            <iframe
+              [src]="documentUrl"
+              class="pdf-viewer"
+              (load)="onPdfLoad()"
+              (error)="onPdfError()"
+            ></iframe>
+          </div>
+        </div>
+
+        <ng-container *ngIf="showZoomIndicator">
+          <span nz-typography class="zoom-indicator">
+            {{ zoom * 100 | number : "1.0-0" }}%
+          </span>
+        </ng-container>
+      </ng-container>
+
+      <!-- IMAGE PREVIEW -->
+      <ng-container *ngIf="!isLoading && !hasError && isImage">
+        <div class="image-container">
+          <div
+            class="image-wrapper"
+            [style.transform]="getPdfTransform()"
+            style="transform-origin: center center"
+          >
+            <img
+              [src]="documentUrl"
+              class="image-viewer"
+              (load)="onImageLoad()"
+              (error)="onImageError()"
+              alt="{{ fileName }}"
+            />
+          </div>
+        </div>
+
+        <ng-container *ngIf="showZoomIndicator">
+          <span nz-typography class="zoom-indicator">
+            {{ zoom * 100 | number : "1.0-0" }}%
+          </span>
+        </ng-container>
+      </ng-container>
+
+      <!-- OFFICE PREVIEW -->
+      <ng-container *ngIf="!isLoading && !hasError && isOfficeDocument">
+
+        <!-- PowerPoint viewer -->
+        <ng-container *ngIf="pptSlides.length > 0">
+          <div class="ppt-container">
+            <!-- Barre de navigation -->
+            <div class="ppt-nav-bar">
+              <button
+                nz-button
+                nzType="default"
+                nzShape="circle"
+                (click)="prevSlide()"
+                [disabled]="currentSlide === 0"
+                title="Diapositive précédente (←)"
+              >
+                <i nz-icon nzType="arrow-left"></i>
+              </button>
+
+              <span class="ppt-nav-counter">
+                <i nz-icon nzType="file-ppt" style="color:#d04423; margin-right:6px"></i>
+                Diapositive <strong>{{ currentSlide + 1 }}</strong> / {{ pptSlides.length }}
+              </span>
+
+              <button
+                nz-button
+                nzType="default"
+                nzShape="circle"
+                (click)="nextSlide()"
+                [disabled]="currentSlide === pptSlides.length - 1"
+                title="Diapositive suivante (→)"
+              >
+                <i nz-icon nzType="arrow-right"></i>
+              </button>
+            </div>
+
+            <!-- Contenu de la diapositive -->
+            <div class="ppt-slide" *ngIf="pptSlides[currentSlide] as slide">
+              <div class="ppt-slide-header">
+                <span class="ppt-slide-number">{{ slide.slideNumber }}</span>
+                <h2 class="ppt-slide-title">{{ slide.title }}</h2>
+              </div>
+
+              <div class="ppt-slide-body">
+                <ng-container *ngIf="slide.content.length > 0; else emptySlide">
+                  <ul class="ppt-content-list">
+                    <li *ngFor="let line of slide.content" class="ppt-content-item">
+                      {{ line }}
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #emptySlide>
+                  <p class="ppt-empty">Diapositive sans contenu texte</p>
+                </ng-template>
+              </div>
+            </div>
+
+            <!-- Miniatures de navigation -->
+            <div class="ppt-thumbnails">
+              <button
+                *ngFor="let slide of pptSlides; let i = index"
+                class="ppt-thumb"
+                [class.active]="currentSlide === i"
+                (click)="selectSlide(i)"
+                [title]="slide.title"
+              >
+                <span class="ppt-thumb-number">{{ slide.slideNumber }}</span>
+                <span class="ppt-thumb-title">{{ slide.title | slice:0:20 }}{{ slide.title.length > 20 ? '…' : '' }}</span>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Excel viewer -->
+        <ng-container *ngIf="excelSheets.length > 0">
+          <div class="excel-container">
+            <div class="excel-tabs">
+              <button
+                *ngFor="let sheet of excelSheets; let i = index"
+                nz-button
+                [nzType]="currentExcelSheet === i ? 'primary' : 'default'"
+                (click)="selectExcelSheet(i)"
+                class="sheet-tab"
+              >
+                <i nz-icon nzType="file-excel"></i> {{ sheet.name }}
+              </button>
+            </div>
+            <iframe [src]="documentUrl" class="excel-viewer" frameborder="0"></iframe>
+          </div>
+        </ng-container>
+
+        <!-- Word viewer -->
+        <ng-container *ngIf="pptSlides.length === 0 && excelSheets.length === 0">
+          <iframe
+            [src]="documentUrl"
+            class="office-viewer"
+            frameborder="0"
+            (load)="onOfficeViewerLoad()"
+            (error)="onOfficeViewerError()"
+          ></iframe>
+        </ng-container>
+
+      </ng-container>
+
+      <!-- TEXT PREVIEW -->
+      <ng-container *ngIf="!isLoading && !hasError && isTextDocument">
+        <iframe
+          [src]="documentUrl"
+          class="text-viewer"
+          frameborder="0"
+        >
+        </iframe>
+      </ng-container>
+
+      <!-- UNSUPPORTED -->
+      <ng-container
+        *ngIf="!isLoading && !hasError && !isPdf && !isOfficeDocument && !isImage && !isTextDocument"
+      >
+        <div class="unsupported-type">
+          <div class="unsupported-icon">
+            <i nz-icon nzType="file" nzTheme="outline" nzSize="large"></i>
+          </div>
+          <h3>Prévisualisation non disponible</h3>
+          <p>
+            Ce type de document n'est pas encore supporté pour la
+            prévisualisation.
+          </p>
+        </div>
+
+        <nz-descriptions
+          [nzColumn]="1"
+          nzSize="small"
+          class="file-info-detailed"
+        >
+          <nz-descriptions-item nzTitle="Type">{{
+            fileType
+          }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Taille">{{
+            formatFileSize(fileSize)
+          }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Nom">{{
+            fileName
+          }}</nz-descriptions-item>
+        </nz-descriptions>
+
+        <button
+          nz-button
+          nzType="default"
+          nzShape="round"
+          (click)="downloadFile()"
+          class="download-btn-unsupported"
+        >
+          <i nz-icon nzType="download"></i> Télécharger le fichier
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+</nz-modal>

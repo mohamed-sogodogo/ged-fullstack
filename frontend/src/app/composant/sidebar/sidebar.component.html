@@ -1,0 +1,121 @@
+<!-- Barre mobile : reste visible quand le menu est fermé -->
+<div class="mobile-bar">
+  <button
+    type="button"
+    class="mobile-toggle"
+    aria-label="Ouvrir le menu"
+    [attr.aria-expanded]="isMobileOpen"
+    (click)="openMobileSidebar()"
+  >
+    <span nz-icon nzType="menu" nzTheme="outline"></span>
+  </button>
+  <span class="mobile-title">GED App</span>
+</div>
+
+<nz-sider
+  class="sidebar"
+  [class.mobile-open]="isMobileOpen"
+  nzCollapsible
+  [(nzCollapsed)]="isCollapsed"
+  [nzTrigger]="null"
+  [nzWidth]="260"
+  [nzCollapsedWidth]="80"
+>
+  <!-- Header avec logo -->
+  <div class="sidebar-header">
+    <div class="logo" [class.collapsed]="isCollapsed">
+      <span class="logo-icon">
+        <span nz-icon nzType="folder" nzTheme="fill"></span>
+      </span>
+      <span class="logo-text" *ngIf="!isCollapsed">GED App</span>
+    </div>
+
+    <!-- Bouton de collapse pour desktop -->
+    <button
+      nz-button
+      nzType="text"
+      nzSize="small"
+      class="collapse-btn desktop-only"
+      [attr.aria-label]="isCollapsed ? 'Déplier le menu' : 'Replier le menu'"
+      (click)="toggleCollapse()"
+    >
+      <span
+        nz-icon
+        [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
+        nzTheme="outline"
+      ></span>
+    </button>
+  </div>
+
+  <!-- Navigation principale -->
+  <div class="sidebar-nav">
+    <ul
+      nz-menu
+      nzMode="inline"
+      nzTheme="dark"
+      [nzInlineCollapsed]="isCollapsed"
+      class="nav-menu"
+    >
+      <li
+        nz-menu-item
+        routerLinkActive="ant-menu-item-selected"
+        nzMatchRouter
+        (click)="closeMobileSidebar()"
+      >
+        <a routerLink="/dashboard">
+          <span nz-icon nzType="dashboard" nzTheme="outline"></span>
+          <span>Tableau de bord</span>
+        </a>
+      </li>
+
+      <li
+        nz-menu-item
+        routerLinkActive="ant-menu-item-selected"
+        nzMatchRouter
+        (click)="closeMobileSidebar()"
+      >
+        <a routerLink="/documents">
+          <span nz-icon nzType="file-text" nzTheme="outline"></span>
+          <span>Documents</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Footer avec informations utilisateur -->
+  <div class="sidebar-footer">
+    <div class="user-info" [class.collapsed]="isCollapsed">
+      <nz-avatar nzSize="default" nzIcon="user" class="user-avatar">
+      </nz-avatar>
+
+      <div class="user-details" *ngIf="!isCollapsed">
+        <div class="user-name" nz-typography *ngIf="currentUser">
+          <strong>{{ currentUser.firstName }} {{ currentUser.lastName }}</strong>
+        </div>
+        <div class="user-role" nz-typography nzType="secondary" *ngIf="currentUser">
+          {{ currentUser.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
+        </div>
+      </div>
+
+      <button
+        nz-button
+        nzType="text"
+        nzSize="small"
+        class="logout-btn"
+        *ngIf="!isCollapsed"
+        nz-tooltip
+        nzTooltipTitle="Se déconnecter"
+        (click)="logout()"
+      >
+        <span nz-icon nzType="logout" nzTheme="outline"></span>
+      </button>
+    </div>
+  </div>
+</nz-sider>
+
+<!-- Overlay mobile -->
+<div
+  class="mobile-overlay"
+  *ngIf="isMobileOpen"
+  (click)="closeMobileSidebar()"
+></div>

@@ -1,0 +1,421 @@
+<div class="upload-page fade-in">
+  <!-- Header avec navigation -->
+  <div class="page-header">
+    <button nz-button nzType="link" nzSize="large" (click)="goBack()">
+      <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+      Retour aux documents
+    </button>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="upload-content">
+    <!-- En-tête de la page -->
+    <div class="upload-header">
+      <h1 nz-typography>Déposer des documents</h1>
+      <p nz-typography nzType="secondary" class="upload-subtitle">
+        Déposez vos documents bancaires en toute sécurité
+      </p>
+    </div>
+
+    <!-- Zone de dépôt principale - Masquée si des documents sont présents -->
+    <nz-card class="upload-card" *ngIf="documentsToUpload.length === 0">
+      <div class="upload-section">
+        <label nz-typography
+          ><strong>Documents</strong> <span class="required">*</span></label
+        >
+
+        <!-- Zone de drag & drop personnalisée -->
+        <div
+          class="custom-upload-area"
+          [class.dragover]="isDragOver"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="showFileOptions()"
+        >
+          <div class="upload-content-area">
+            <div class="upload-icon">
+              <span nz-icon nzType="cloud-upload" nzTheme="outline"></span>
+            </div>
+
+            <div class="upload-text">
+              <h3>Déposez vos fichiers ou dossier ici</h3>
+              <p>
+                ou
+                <button nz-button nzType="link" class="browse-link">
+                  parcourir
+                </button>
+              </p>
+            </div>
+
+            <nz-divider nzPlain>
+              <span nz-typography nzType="secondary">Options disponibles</span>
+            </nz-divider>
+
+            <div class="upload-options">
+              <div class="option-item">
+                <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                <span>Fichiers individuels (PDF, DOC, XLS, PPT, Images, TXT, XML)</span>
+              </div>
+              <div class="option-item">
+                <span nz-icon nzType="folder" nzTheme="outline"></span>
+                <span>Dossier complet avec tous ses fichiers</span>
+              </div>
+            </div>
+
+            <nz-alert
+              nzType="info"
+              nzMessage="Formats supportés: PDF, DOC, XLS, PPT, JPG, PNG, TXT, XML • Taille max: 10MB"
+              nzShowIcon
+              class="size-info"
+            >
+            </nz-alert>
+          </div>
+        </div>
+
+        <!-- Inputs cachés -->
+      </div>
+    </nz-card>
+
+    <!-- Bouton pour ajouter plus de documents quand la liste n'est pas vide -->
+    <nz-card class="add-more-card" *ngIf="documentsToUpload.length > 0">
+      <div class="add-more-section">
+        <h3 nz-typography>
+          Ajouter d'autres documents ({{ documentsToUpload.length }} déjà
+          sélectionné(s))
+        </h3>
+        <p nz-typography nzType="secondary">
+          Vous pouvez ajouter d'autres fichiers à votre dépôt
+        </p>
+
+        <nz-space nzSize="middle">
+          <button
+            *nzSpaceItem
+            nz-button
+            nzType="default"
+            (click)="fileInput.click()"
+          >
+            <span nz-icon nzType="file-add" nzTheme="outline"></span>
+            Ajouter des fichiers
+          </button>
+          <button
+            *nzSpaceItem
+            nz-button
+            nzType="default"
+            (click)="folderInput.click()"
+          >
+            <span nz-icon nzType="folder-add" nzTheme="outline"></span>
+            Ajouter un dossier
+          </button>
+        </nz-space>
+      </div>
+    </nz-card>
+
+    <!-- Inputs cachés - TOUJOURS présents -->
+    <input
+      #fileInput
+      type="file"
+      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.txt,.xml"
+      (change)="onFileSelected($event)"
+      multiple
+      hidden
+    />
+
+    <input
+      #folderInput
+      type="file"
+      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.txt,.xml"
+      (change)="onFolderSelected($event)"
+      webkitdirectory
+      multiple
+      hidden
+    />
+
+    <!-- Modal de choix du type de dépôt -->
+    <nz-modal
+      [(nzVisible)]="showChoiceModal"
+      nzTitle="Que souhaitez-vous déposer ?"
+      [nzFooter]="null"
+      (nzOnCancel)="closeChoiceModal()"
+      nzWidth="500px"
+    >
+      <ng-container *nzModalContent>
+        <div class="choice-options">
+          <div class="choice-option" (click)="selectFiles()">
+            <div class="choice-icon">
+              <span nz-icon nzType="file-text" nzTheme="outline"></span>
+            </div>
+            <div class="choice-content">
+              <h4>Fichiers individuels</h4>
+              <p nz-typography nzType="secondary">
+                Sélectionner des fichiers un par un
+              </p>
+            </div>
+            <span
+              nz-icon
+              nzType="right"
+              nzTheme="outline"
+              class="choice-arrow"
+            ></span>
+          </div>
+
+          <nz-divider></nz-divider>
+
+          <div class="choice-option" (click)="selectFolder()">
+            <div class="choice-icon">
+              <span nz-icon nzType="folder" nzTheme="outline"></span>
+            </div>
+            <div class="choice-content">
+              <h4>Dossier complet</h4>
+              <p nz-typography nzType="secondary">
+                Sélectionner un dossier avec tous ses fichiers
+              </p>
+            </div>
+            <span
+              nz-icon
+              nzType="right"
+              nzTheme="outline"
+              class="choice-arrow"
+            ></span>
+          </div>
+        </div>
+      </ng-container>
+    </nz-modal>
+
+    <!-- Aperçu du dossier sélectionné -->
+    <div
+      *ngIf="selectedFolderName || documentsToUpload.length > 0"
+      class="documents-status"
+    >
+      <nz-alert
+        *ngIf="selectedFolderName"
+        nzType="info"
+        nzShowIcon
+        nzClosable
+        (nzOnClose)="clearFolder()"
+        class="folder-alert"
+      >
+        <div class="folder-info">
+          <span nz-icon nzType="folder" nzTheme="outline"></span>
+          <strong>{{ selectedFolderName }}</strong>
+          <span nz-typography nzType="secondary"
+            >({{ documentsToUpload.length }} fichier(s) trouvé(s))</span
+          >
+        </div>
+      </nz-alert>
+
+      <nz-alert
+        *ngIf="!selectedFolderName && documentsToUpload.length > 0"
+        nzType="success"
+        nzShowIcon
+        nzClosable
+        (nzOnClose)="clearDocuments()"
+        class="files-alert"
+      >
+        <div class="files-info">
+          <span nz-icon nzType="file-text" nzTheme="outline"></span>
+          <strong
+            >{{ documentsToUpload.length }} fichier(s) sélectionné(s)</strong
+          >
+          <span nz-typography nzType="secondary">Prêt pour le dépôt</span>
+        </div>
+      </nz-alert>
+    </div>
+
+    <!-- Liste des documents à uploader -->
+    <div *ngIf="documentsToUpload.length > 0" class="documents-section">
+      <h3 nz-typography style="margin-bottom: 1rem">
+        Documents à déposer ({{ documentsToUpload.length }})
+      </h3>
+
+      <!-- Liste simple des documents -->
+      <div class="documents-grid">
+        <nz-card
+          *ngFor="let doc of documentsToUpload; trackBy: trackByDocId"
+          class="document-card"
+        >
+          <!-- En-tête du document -->
+          <div class="document-header">
+            <div class="document-info">
+              <div
+                class="file-icon"
+                [ngClass]="getFileIconClass(doc.file.type)"
+              >
+                <span
+                  nz-icon
+                  [nzType]="getFileIcon(doc.file.type)"
+                  nzTheme="outline"
+                ></span>
+              </div>
+              <div class="file-details">
+                <div class="file-name">{{ doc.file.name }}</div>
+                <div class="file-size">{{ formatFileSize(doc.file.size) }}</div>
+                <nz-tag *ngIf="doc.folderPath" nzColor="blue" nzSize="small">
+                  {{ doc.folderPath }}
+                </nz-tag>
+              </div>
+            </div>
+            <button
+              nz-button
+              nzType="text"
+              nzDanger
+              nzSize="small"
+              (click)="removeDocument(doc.id)"
+              class="remove-btn"
+            >
+              <span nz-icon nzType="close" nzTheme="outline"></span>
+            </button>
+          </div>
+
+          <!-- Actions du document -->
+          <div class="document-actions" *ngIf="canPreview(doc.file)">
+            <button
+              nz-button
+              nzType="default"
+              nzSize="small"
+              (click)="previewDocument(doc)"
+              class="preview-btn"
+            >
+              <span nz-icon nzType="eye" nzTheme="outline"></span>
+              Aperçu
+            </button>
+          </div>
+
+          <!-- Formulaire de métadonnées -->
+          <div class="document-form">
+            <nz-form-item>
+              <nz-form-label nzRequired>Titre du document</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  placeholder="Ex: Relevé de compte Janvier 2025"
+                  [(ngModel)]="doc.name"
+                />
+              </nz-form-control>
+            </nz-form-item>
+
+            <div nz-row [nzGutter]="[16, 16]">
+              <div nz-col nzXs="24" nzSm="12">
+                <nz-form-item>
+                  <nz-form-label nzRequired>Catégorie</nz-form-label>
+                  <nz-form-control>
+                    <nz-select
+                      [(ngModel)]="doc.category"
+                      nzPlaceHolder="Sélectionner une catégorie"
+                    >
+                      <nz-option
+                        *ngFor="let category of categories"
+                        [nzValue]="category"
+                        [nzLabel]="category"
+                      ></nz-option>
+                    </nz-select>
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+
+              <div nz-col nzXs="24" nzSm="12">
+                <nz-form-item>
+                  <nz-form-label>Tags (séparés par des virgules)</nz-form-label>
+                  <nz-form-control>
+                    <input
+                      nz-input
+                      placeholder="Ex: relevé, compte courant"
+                      [(ngModel)]="doc.tagsInput"
+                      (ngModelChange)="updateDocumentTags(doc, $event)"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+            </div>
+
+            <!-- Affichage des tags -->
+            <div *ngIf="doc.tags.length > 0" class="tags-display">
+              <nz-tag
+                *ngFor="let tag of doc.tags"
+                nzColor="blue"
+                nzSize="small"
+              >
+                {{ tag }}
+              </nz-tag>
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+
+    <!-- Actions en lot -->
+    <nz-card *ngIf="documentsToUpload.length > 1" class="bulk-actions-card">
+      <h4 nz-typography>Actions pour tous les documents</h4>
+
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col nzXs="24" nzSm="12">
+          <nz-form-item>
+            <nz-form-label>Appliquer une catégorie à tous</nz-form-label>
+            <nz-form-control>
+              <nz-select
+                [(ngModel)]="bulkCategory"
+                (ngModelChange)="applyBulkCategory($event)"
+                nzPlaceHolder="Sélectionner une catégorie"
+                nzAllowClear
+              >
+                <nz-option
+                  *ngFor="let category of categories"
+                  [nzValue]="category"
+                  [nzLabel]="category"
+                ></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+
+        <div nz-col nzXs="24" nzSm="12">
+          <nz-form-item>
+            <nz-form-label>Ajouter des tags à tous</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                placeholder="Ex: janvier, 2025"
+                [(ngModel)]="bulkTags"
+                (ngModelChange)="applyBulkTags($event)"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </nz-card>
+
+    <!-- Actions du formulaire -->
+    <div class="form-actions" *ngIf="documentsToUpload.length > 0">
+      <nz-space nzSize="middle">
+        <button *nzSpaceItem nz-button nzSize="large" (click)="goBack()">
+          Annuler
+        </button>
+        <button
+          *nzSpaceItem
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          [nzLoading]="uploading"
+          [disabled]="!canUploadDocuments()"
+          (click)="uploadAllDocuments()"
+        >
+          <span nz-icon nzType="cloud-upload" nzTheme="outline"></span>
+          Déposer {{ documentsToUpload.length }} document{{
+            documentsToUpload.length > 1 ? "s" : ""
+          }}
+        </button>
+      </nz-space>
+    </div>
+  </div>
+</div>
+
+<!-- Composant de prévisualisation -->
+<app-documents-preview
+  [isVisible]="showPreview"
+  [file]="previewFile"
+  [fileName]="previewFileName"
+  [fileType]="previewFileType"
+  [fileSize]="previewFileSize"
+  (close)="closePreview()"
+>
+</app-documents-preview>

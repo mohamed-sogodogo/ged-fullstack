@@ -1,0 +1,186 @@
+.documents-page {
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      gap: 2rem;
+    }
+
+    .header-content h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+
+    .filters-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .results-info {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 32px;
+    }
+
+    .documents-card {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .document-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .document-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.25rem;
+    }
+
+    .document-icon.pdf {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .document-icon.doc {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .document-icon.xls {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .document-icon.jpg {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .document-icon.other {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .document-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .document-name {
+      font-weight: 500;
+      color: #1e293b;
+      font-size: 0.875rem;
+      margin-bottom: 0.125rem;
+    }
+
+    .document-filename {
+      font-size: 0.75rem;
+      color: #64748b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .date-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+
+    .date-icon {
+      color: #9ca3af;
+    }
+
+    .file-size {
+      font-size: 0.875rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: #374151;
+    }
+
+    .user-icon {
+      color: #9ca3af;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .documents-page {
+        padding: 1rem;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .header-content h1 {
+        font-size: 1.5rem;
+      }
+
+      .results-info {
+        justify-content: flex-start;
+        margin-top: 0.5rem;
+      }
+    }
+
+    /* Styles pour les colonnes cachées en mobile */
+    @media (max-width: 576px) {
+      ::ng-deep .ant-table-thead > tr > th:not(:first-child):not(:last-child),
+      ::ng-deep .ant-table-tbody > tr > td:not(:first-child):not(:last-child) {
+        display: none;
+      }
+    }
+
+    /* Amélioration de l'affichage du tableau */
+    ::ng-deep .ant-table-thead > tr > th {
+      background-color: #f8fafc;
+      font-weight: 600;
+      color: #64748b;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    ::ng-deep .ant-table-tbody > tr:hover > td {
+      background-color: #f8fafc;
+    }
+
+    ::ng-deep .ant-table-pagination {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    ::ng-deep .ant-empty {
+      padding: 3rem 1rem;
+    }

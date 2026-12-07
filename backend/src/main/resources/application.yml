@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: ged
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ged}
+    username: ${DB_USER:ged}
+    password: ${DB_PASSWORD:ged}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
