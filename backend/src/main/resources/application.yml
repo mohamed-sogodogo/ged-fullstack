@@ -11,6 +11,17 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.default_batch_fetch_size: 100
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   servlet:
     multipart:
       max-file-size: 10MB
@@ -21,6 +32,12 @@ server:
     # Lit la fin d'un envoi refusé, pour que le client reçoive bien l'erreur 413.
     max-swallow-size: 50MB
 
+management:
+  health:
+    # Une panne de messagerie ne rend pas l'application indisponible.
+    mail:
+      enabled: false
+
 ged:
   jwt:
     # Au moins 32 caractères. Sans cette variable, l'application refuse de démarrer.
@@ -28,3 +45,5 @@ ged:
     lifetime: 2h
   storage:
     directory: ${STORAGE_DIR:data/files}
+  mail:
+    from: ${MAIL_FROM:ged@example.test}

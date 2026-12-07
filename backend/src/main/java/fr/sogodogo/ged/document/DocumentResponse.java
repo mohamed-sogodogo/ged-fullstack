@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-record DocumentResponse(
+public record DocumentResponse(
         UUID uuid,
         String displayName,
         String originalName,
@@ -17,7 +17,7 @@ record DocumentResponse(
         Instant createdAt,
         Instant updatedAt) {
 
-    record CategoryResponse(String name, String color) {}
+    public record CategoryResponse(String name, String color) {}
 
     static DocumentResponse from(Document document) {
         Category category = document.getCategory();
