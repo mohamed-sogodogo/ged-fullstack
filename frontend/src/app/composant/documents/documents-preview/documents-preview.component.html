@@ -214,24 +214,6 @@
       <ng-container *ngIf="isLoading">
         <div class="preview-loading">
           <nz-spin nzSize="large" [nzTip]="loadingMessage"></nz-spin>
-          <div
-            *ngIf="isOfficeDocument"
-            class="office-progress"
-            style="margin-top: 16px"
-          >
-            <nz-progress
-              nzType="line"
-              [nzPercent]="loadingProgress"
-              nzSize="small"
-              nzStatus="active"
-              [nzStrokeWidth]="6"
-              [nzShowInfo]="false"
-            >
-            </nz-progress>
-            <p nz-typography nzType="secondary" class="loading-detail">
-              {{ loadingProgress }}% - Préparation de la prévisualisation...
-            </p>
-          </div>
         </div>
       </ng-container>
 
@@ -281,7 +263,6 @@
             <iframe
               [src]="documentUrl"
               class="pdf-viewer"
-              (load)="onPdfLoad()"
               (error)="onPdfError()"
             ></iframe>
           </div>
@@ -305,7 +286,6 @@
             <img
               [src]="documentUrl"
               class="image-viewer"
-              (load)="onImageLoad()"
               (error)="onImageError()"
               alt="{{ fileName }}"
             />
@@ -406,14 +386,15 @@
                 <i nz-icon nzType="file-excel"></i> {{ sheet.name }}
               </button>
             </div>
-            <iframe [src]="documentUrl" class="excel-viewer" frameborder="0"></iframe>
+            <iframe sandbox="" [srcdoc]="documentHtml" class="excel-viewer" frameborder="0"></iframe>
           </div>
         </ng-container>
 
         <!-- Word viewer -->
         <ng-container *ngIf="pptSlides.length === 0 && excelSheets.length === 0">
           <iframe
-            [src]="documentUrl"
+            sandbox=""
+            [srcdoc]="documentHtml"
             class="office-viewer"
             frameborder="0"
             (load)="onOfficeViewerLoad()"
@@ -426,7 +407,8 @@
       <!-- TEXT PREVIEW -->
       <ng-container *ngIf="!isLoading && !hasError && isTextDocument">
         <iframe
-          [src]="documentUrl"
+          sandbox=""
+          [srcdoc]="documentHtml"
           class="text-viewer"
           frameborder="0"
         >

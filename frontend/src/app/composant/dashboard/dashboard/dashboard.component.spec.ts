@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { Document } from '../../../models/document.model';
 import { DashboardComponent } from './dashboard.component';
 
 describe('DashboardComponent', () => {
@@ -60,6 +61,21 @@ describe('DashboardComponent', () => {
     expect(page.textContent).toContain('Statistiques indisponibles');
     expect(page.querySelectorAll('.stat-card').length).toBe(0);
     expect(page.querySelectorAll('.action-card').length).toBe(3);
+  });
+
+  it("ouvre le dernier aperçu demandé, avec le type et le nom d'origine du fichier", () => {
+    const component = fixture.componentInstance;
+    const api = `${environment.apiUrl}/documents`;
+
+    component.previewDocument({ id: '1', name: 'Lent', fileName: 'lent.pdf', mimeType: 'application/pdf' } as Document);
+    const slow = http.expectOne(`${api}/1/download`);
+    component.previewDocument({ id: '2', name: 'Logo', fileName: 'logo.gif', mimeType: 'image/gif' } as Document);
+    http.expectOne(`${api}/2/download`).flush(new Blob(['x']));
+    if (!slow.cancelled) slow.flush(new Blob(['x']));
+
+    expect(component.previewFile!.name).toBe('logo.gif');
+    expect(component.previewFile!.type).toBe('image/gif');
+    expect(component.previewFileType).toBe('image/gif');
   });
 
   it('propose les actions rapides sous forme de liens, utilisables au clavier', () => {

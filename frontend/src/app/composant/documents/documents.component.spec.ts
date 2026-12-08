@@ -8,7 +8,9 @@ import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { Document } from '../../models/document.model';
 import { DocumentsComponent } from './documents.component';
+import { DocumentService } from './documents.service';
 
 describe('DocumentsComponent', () => {
   const api = `${environment.apiUrl}/documents`;
@@ -140,6 +142,42 @@ describe('DocumentsComponent', () => {
     expect(element.textContent).not.toContain('Aucun document trouvé');
     discardPeriodicTasks();
   }));
+
+  function doc(name: string, fileName: string, mimeType: string): Document {
+    return { id: name, name, fileName, mimeType } as Document;
+  }
+
+  it("télécharge un document sous son nom d'origine", () => {
+    const download = spyOn(TestBed.inject(DocumentService), 'downloadDocument');
+
+    fixture.componentInstance.downloadDocument(doc('Contrat V1.2', 'contrat_v1.2.docx', ''));
+
+    expect(download).toHaveBeenCalledOnceWith('Contrat V1.2', 'contrat_v1.2.docx');
+  });
+
+  it("ouvre l'aperçu avec le type et le nom d'origine du fichier", () => {
+    const component = fixture.componentInstance;
+
+    component.previewDocument(doc('Logo', 'logo.webp', 'image/webp'));
+    http.expectOne(`${api}/Logo/download`).flush(new Blob(['x']));
+
+    expect(component.previewFileName).toBe('Logo');
+    expect(component.previewFileType).toBe('image/webp');
+    expect(component.previewFile!.type).toBe('image/webp');
+    expect(component.previewFile!.name).toBe('logo.webp');
+  });
+
+  it("n'ouvre que le dernier aperçu demandé", () => {
+    const component = fixture.componentInstance;
+
+    component.previewDocument(doc('Lent', 'lent.pdf', 'application/pdf'));
+    const slow = http.expectOne(`${api}/Lent/download`);
+    component.previewDocument(doc('Rapide', 'rapide.pdf', 'application/pdf'));
+    http.expectOne(`${api}/Rapide/download`).flush(new Blob(['x']));
+    if (!slow.cancelled) slow.flush(new Blob(['x']));
+
+    expect(component.previewFileName).toBe('Rapide');
+  });
 
   it("garde la fenêtre d'email ouverte quand l'envoi échoue", () => {
     const component = fixture.componentInstance;

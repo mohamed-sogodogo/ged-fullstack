@@ -12,10 +12,7 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl, SafeHtml } from '@angular/platform-browser';
-import * as mammoth from 'mammoth';
-import * as XLSX from 'xlsx';
-import JSZip from 'jszip';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -27,13 +24,13 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzModalModule } from 'ng-zorro-antd/modal';
-import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { NzResultModule } from 'ng-zorro-antd/result';
 import { NzSpaceModule } from 'ng-zorro-antd/space';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
+import { ExcelSheet, PptSlide, readExcel, readPowerPoint, readText, readWord } from './document-readers';
 
 @Component({
   selector: 'app-documents-preview',
@@ -49,7 +46,6 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
     NzTypographyModule,
     NzBadgeModule,
     NzSpinModule,
-    NzProgressModule,
     NzCollapseModule,
     NzCardModule,
     NzResultModule,
@@ -87,12 +83,11 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
   isFullscreen = false;
   showFloatingToolbar = false;
   showZoomIndicator = false;
-  loadingProgress = 0;
   loadingMessage = 'Initialisation...';
-  wordContent: SafeHtml | null = null;
-  excelSheets: { name: string; html: string }[] = [];
+  documentHtml: SafeHtml = '';
+  excelSheets: ExcelSheet[] = [];
   currentExcelSheet = 0;
-  pptSlides: { title: string; content: string[]; slideNumber: number }[] = [];
+  pptSlides: PptSlide[] = [];
   currentSlide = 0;
 
   // référence Math pour le template
@@ -208,7 +203,7 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
   this.canRetry = false;
   this.errorMessage = '';
   this.documentUrl = '';
-  this.wordContent = null;
+  this.documentHtml = '';
   this.excelSheets = [];
   this.currentExcelSheet = 0;
   this.pptSlides = [];
@@ -220,7 +215,7 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
   this.showFloatingToolbar = false;
   this.showZoomIndicator = false;
   this.showOfficeInfo = false;
-  this.loadingProgress = 0;
+  this.isLoading = false;
   this.clearTimers();
 }
 
@@ -261,7 +256,6 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
     this.zoom = 1;
     this.rotation = 0;
     this.showOfficeInfo = false;
-    this.loadingProgress = 0;
 
     // Déterminer le type de document
     this.isPdf = this.file.type === 'application/pdf';
@@ -272,283 +266,79 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
                           this.file.type === 'text/xml';
 
     if (this.isPdf) {
-      this.loadPdf();
+      this.showBlob(this.file, '#toolbar=1&navpanes=1&scrollbar=1&view=FitH');
     } else if (this.isOfficeDocument) {
-      this.loadOfficeDocument();
+      this.loadOfficeDocument(this.file);
     } else if (this.isImage) {
-      this.loadImage();
+      this.showBlob(this.file);
     } else if (this.isTextDocument) {
-      this.loadTextDocument();
+      this.loadTextDocument(this.file);
     } else {
       this.isLoading = false;
     }
   }
 
-  private loadPdf(): void {
-    try {
-      this.loadingMessage = 'Chargement du PDF...';
-      this.simulateProgress();
-
-      this.cleanupUrl();
-      const blobUrl =
-        URL.createObjectURL(this.file!) +
-        '#toolbar=1&navpanes=1&scrollbar=1&view=FitH';
-      this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
-    } catch (error) {
-      this.isLoading = false;
-      this.hasError = true;
-      this.errorMessage = 'Erreur lors du chargement du PDF';
-      this.errorDetails =
-        error instanceof Error ? error.message : 'Erreur inconnue';
-      this.canRetry = true;
-      this.cdr.markForCheck();
-    }
+  private showBlob(file: File, options = ''): void {
+    this.cleanupUrl();
+    this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      URL.createObjectURL(file) + options
+    );
+    this.isLoading = false;
   }
 
-  private loadImage(): void {
+  /**
+   * Lit le fichier, puis affiche le résultat, sauf si l'aperçu a été fermé ou montre déjà un autre
+   * fichier.
+   */
+  private async convert<T>(
+    file: File,
+    errorMessage: string,
+    read: (file: File) => Promise<T>,
+    show: (content: T) => void
+  ): Promise<void> {
+    const isCurrent = () => this.isVisible && this.file === file;
     try {
-      this.loadingMessage = 'Chargement de l\'image...';
-      this.simulateProgress();
-
-      this.cleanupUrl();
-      const blobUrl = URL.createObjectURL(this.file!);
-      this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
+      const content = await read(file);
+      if (!isCurrent()) return;
+      show(content);
     } catch (error) {
-      this.isLoading = false;
+      if (!isCurrent()) return;
       this.hasError = true;
-      this.errorMessage = "Erreur lors du chargement de l'image";
+      this.errorMessage = errorMessage;
       this.errorDetails = error instanceof Error ? error.message : 'Erreur inconnue';
       this.canRetry = true;
-      this.cdr.markForCheck();
     }
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
-  private async loadOfficeDocument(): Promise<void> {
-    try {
-      this.loadingMessage = 'Conversion du document Office...';
-      this.simulateProgress();
+  private loadOfficeDocument(file: File): void {
+    this.loadingMessage = 'Conversion du document Office...';
+    const errorMessage = 'Erreur lors du chargement du document Office';
 
-      const officeType = this.officeTypes[this.fileType as keyof typeof this.officeTypes];
-
-      if (officeType === 'word') {
-        await this.loadWordDocument();
-      } else if (officeType === 'excel') {
-        await this.loadExcelDocument();
-      } else if (officeType === 'powerpoint') {
-        await this.loadPowerPointDocument();
-      } else {
-        this.isLoading = false;
-      }
-    } catch (error) {
-      this.isLoading = false;
-      this.hasError = true;
-      this.errorMessage = 'Erreur lors du chargement du document Office';
-      this.errorDetails =
-        error instanceof Error ? error.message : 'Erreur inconnue';
-      this.canRetry = true;
-      this.cdr.markForCheck();
-    }
-  }
-
-  private async loadWordDocument(): Promise<void> {
-    try {
-      const arrayBuffer = await this.file!.arrayBuffer();
-      const result = await mammoth.convertToHtml({ arrayBuffer });
-
-      const styles = `
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 2rem; background: #f8fafc; }
-          .word-content { background: white; padding: 2rem; border-radius: 8px; max-width: 900px; margin: 0 auto; line-height: 1.6; }
-          .word-content p { margin: 0.5rem 0; }
-          .word-content h1, .word-content h2, .word-content h3, .word-content h4, .word-content h5, .word-content h6 { margin: 1.5rem 0 0.75rem 0; }
-          .word-content table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-          .word-content td, .word-content th { border: 1px solid #e2e8f0; padding: 0.75rem; text-align: left; }
-          .word-content th { background: #f1f5f9; font-weight: 600; }
-          .word-content img { max-width: 100%; height: auto; }
-          .word-content ul, .word-content ol { margin: 0.75rem 0; padding-left: 1.5rem; }
-          .word-content li { margin: 0.25rem 0; }
-        </style>
-      `;
-
-      const html = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          ${styles}
-        </head>
-        <body>
-          <div class="word-content">
-            ${result.value}
-          </div>
-        </body>
-        </html>
-      `;
-
-      this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-        `data:text/html;charset=utf-8,${encodeURIComponent(html)}`
-      );
-
-      this.isLoading = false;
-      this.cdr.markForCheck();
-    } catch (error) {
-      throw new Error(`Erreur conversion Word: ${error}`);
-    }
-  }
-
-  private async loadExcelDocument(): Promise<void> {
-    try {
-      const arrayBuffer = await this.file!.arrayBuffer();
-      const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-
-      this.excelSheets = [];
-      const styles = `
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 2rem; background: #f8fafc; }
-          .excel-content { background: white; padding: 2rem; border-radius: 8px; max-width: 1200px; margin: 0 auto; overflow-x: auto; }
-          .excel-content table { border-collapse: collapse; width: 100%; margin: 0; }
-          .excel-content td, .excel-content th { border: 1px solid #d1d5db; padding: 0.75rem; text-align: left; }
-          .excel-content th { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; font-weight: 600; }
-          .excel-content tr:nth-child(even) { background: #f9fafb; }
-          .excel-content tr:hover { background: #f0fdf4; }
-        </style>
-      `;
-
-      workbook.SheetNames.forEach((sheetName) => {
-        const worksheet = workbook.Sheets[sheetName];
-        const html = XLSX.utils.sheet_to_html(worksheet);
-
-        const fullHtml = `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            ${styles}
-          </head>
-          <body>
-            <div class="excel-content">
-              ${html}
-            </div>
-          </body>
-          </html>
-        `;
-
-        this.excelSheets.push({
-          name: sheetName,
-          html: fullHtml,
+    switch (this.officeTypes[this.fileType as keyof typeof this.officeTypes]) {
+      case 'word':
+        this.convert(file, errorMessage, readWord, (html) => this.showHtml(html));
+        break;
+      case 'excel':
+        this.convert(file, errorMessage, readExcel, (sheets) => {
+          this.excelSheets = sheets;
+          this.selectExcelSheet(0);
         });
-      });
-
-      if (this.excelSheets.length > 0) {
-        this.currentExcelSheet = 0;
-        this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-          `data:text/html;charset=utf-8,${encodeURIComponent(
-            this.excelSheets[0].html
-          )}`
-        );
-      }
-
-      this.isLoading = false;
-      this.cdr.markForCheck();
-    } catch (error) {
-      throw new Error(`Erreur conversion Excel: ${error}`);
-    }
-  }
-
-  private async loadPowerPointDocument(): Promise<void> {
-    try {
-      this.loadingMessage = 'Lecture des diapositives...';
-      this.simulateProgress();
-
-      const arrayBuffer = await this.file!.arrayBuffer();
-      const zip = await JSZip.loadAsync(arrayBuffer);
-
-      // Récupérer les fichiers slide triés par numéro
-      const slideFiles = Object.keys(zip.files)
-        .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
-        .sort((a, b) => {
-          const numA = parseInt(a.match(/slide(\d+)/)?.[1] ?? '0', 10);
-          const numB = parseInt(b.match(/slide(\d+)/)?.[1] ?? '0', 10);
-          return numA - numB;
+        break;
+      case 'powerpoint':
+        this.loadingMessage = 'Lecture des diapositives...';
+        this.convert(file, 'Erreur lors du chargement du fichier PowerPoint', readPowerPoint, (slides) => {
+          this.pptSlides = slides;
+          this.currentSlide = 0;
         });
-
-      if (slideFiles.length === 0) {
-        throw new Error('Aucune diapositive trouvée dans le fichier');
-      }
-
-      this.pptSlides = [];
-      for (let i = 0; i < slideFiles.length; i++) {
-        const xml = await zip.files[slideFiles[i]].async('string');
-        this.pptSlides.push(this.parsePptSlide(xml, i + 1));
-      }
-
-      this.currentSlide = 0;
-      this.isLoading = false;
-      this.cdr.markForCheck();
-    } catch (error) {
-      this.isLoading = false;
-      this.hasError = true;
-      this.errorMessage = 'Erreur lors du chargement du fichier PowerPoint';
-      this.errorDetails = error instanceof Error ? error.message : 'Erreur inconnue';
-      this.canRetry = true;
-      this.cdr.markForCheck();
+        break;
     }
   }
 
-  private parsePptSlide(
-    xml: string,
-    slideNumber: number
-  ): { title: string; content: string[]; slideNumber: number } {
-    let title = '';
-    const content: string[] = [];
-
-    // Extraire chaque forme <p:sp>
-    const shapeRegex = /<p:sp\b[^>]*>([\s\S]*?)<\/p:sp>/g;
-    let shapeMatch: RegExpExecArray | null;
-
-    while ((shapeMatch = shapeRegex.exec(xml)) !== null) {
-      const shapeXml = shapeMatch[1];
-
-      // Détecter les placeholders titre
-      const isTitle = /<p:ph[^>]*type="(?:title|ctrTitle)"/.test(shapeXml);
-
-      // Extraire le texte paragraphe par paragraphe
-      const paraRegex = /<a:p\b[^>]*>([\s\S]*?)<\/a:p>/g;
-      let paraMatch: RegExpExecArray | null;
-      const paraTexts: string[] = [];
-
-      while ((paraMatch = paraRegex.exec(shapeXml)) !== null) {
-        const paraXml = paraMatch[1];
-        // Concaténer tous les <a:t> du paragraphe (gère les runs multiples)
-        const runRegex = /<a:t(?:\s[^>]*)?>([^<]*)<\/a:t>/g;
-        let runMatch: RegExpExecArray | null;
-        let paraText = '';
-
-        while ((runMatch = runRegex.exec(paraXml)) !== null) {
-          paraText += runMatch[1];
-        }
-
-        if (paraText.trim()) {
-          paraTexts.push(paraText.trim());
-        }
-      }
-
-      if (paraTexts.length > 0) {
-        if (isTitle) {
-          title = paraTexts.join(' ');
-        } else {
-          content.push(...paraTexts);
-        }
-      }
-    }
-
-    return {
-      title: title || `Diapositive ${slideNumber}`,
-      content: content.filter(c => c.trim().length > 0),
-      slideNumber,
-    };
+  /** L'iframe qui reçoit ce contenu est isolée par `sandbox` : aucun script ne s'y exécute. */
+  private showHtml(html: string): void {
+    this.documentHtml = this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   nextSlide(): void {
@@ -575,51 +365,17 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
   selectExcelSheet(index: number): void {
     if (index >= 0 && index < this.excelSheets.length) {
       this.currentExcelSheet = index;
-      this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-        `data:text/html;charset=utf-8,${encodeURIComponent(
-          this.excelSheets[index].html
-        )}`
-      );
+      this.showHtml(this.excelSheets[index].html);
     }
   }
 
-  private async loadTextDocument(): Promise<void> {
-    try {
-      this.loadingMessage = 'Chargement du document texte...';
-      this.simulateProgress();
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const content = e.target?.result as string;
-        const escapedContent = this.escapeHtml(content);
-        const stats = this.getTextStats(content);
-        
-        this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-          `data:text/html;charset=utf-8,${encodeURIComponent(
-            this.generateTextPreviewHtml(escapedContent, stats)
-          )}`
-        );
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      };
-
-      reader.onerror = () => {
-        this.isLoading = false;
-        this.hasError = true;
-        this.errorMessage = 'Erreur lors de la lecture du fichier texte';
-        this.canRetry = true;
-        this.cdr.markForCheck();
-      };
-      
-      reader.readAsText(this.file!);
-    } catch (error) {
-      this.isLoading = false;
-      this.hasError = true;
-      this.errorMessage = 'Erreur lors du chargement du document texte';
-      this.errorDetails = error instanceof Error ? error.message : 'Erreur inconnue';
-      this.canRetry = true;
-      console.error('Erreur Text:', error);
-    }
+  private loadTextDocument(file: File): void {
+    this.loadingMessage = 'Chargement du document texte...';
+    this.convert(file, 'Erreur lors de la lecture du fichier texte', readText, (content) =>
+      this.showHtml(
+        this.generateTextPreviewHtml(this.escapeHtml(content), this.getTextStats(content))
+      )
+    );
   }
 
   private escapeHtml(text: string): string {
@@ -736,7 +492,7 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
         <div class="text-header">
           <div class="file-icon">${isXml ? 'XML' : 'TXT'}</div>
           <div class="file-info">
-            <h1>${this.fileName}</h1>
+            <h1>${this.escapeHtml(this.fileName)}</h1>
             <div class="file-meta">
               ${fileTypeLabel} • ${this.formatFileSize(this.fileSize)} • ${this.getCurrentTime()}
             </div>
@@ -763,21 +519,6 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
       </html>
     `;
   }
-  private simulateProgress(): void {
-    const interval = setInterval(() => {
-      this.loadingProgress += Math.random() * 15;
-      if (this.loadingProgress >= 100) {
-        this.loadingProgress = 100;
-        clearInterval(interval);
-        setTimeout(() => {
-          this.isLoading = false;
-          this.cdr.markForCheck();
-        }, 300);
-      }
-      this.cdr.markForCheck();
-    }, 200);
-  }
-
   private generateOfficePreviewHtml(): string {
     const fileTypeLabel = this.getFileTypeLabel();
     const iconColor = this.getOfficeIconColor();
@@ -1094,7 +835,7 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
     const url = URL.createObjectURL(this.file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = this.fileName;
+    a.download = this.file.name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1102,21 +843,11 @@ export class DocumentsPreviewComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   // Événements de chargement
-  onPdfLoad(): void {
-    this.isLoading = false;
-    console.log('PDF chargé avec succès');
-  }
-
   onPdfError(): void {
     this.isLoading = false;
     this.hasError = true;
     this.errorMessage = 'Erreur lors du chargement du PDF';
     this.canRetry = true;
-  }
-
-  onImageLoad(): void {
-    this.isLoading = false;
-    console.log('Image chargée avec succès');
   }
 
   onImageError(): void {

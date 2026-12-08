@@ -3,6 +3,7 @@ export interface Document {
   name: string;
   fileName: string;
   type: string;
+  mimeType: string;
   size: number;
   uploadDate: Date;
   lastModified: Date;

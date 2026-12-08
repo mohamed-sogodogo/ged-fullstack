@@ -34,11 +34,11 @@ describe('DocumentService', () => {
     let documents: Document[] = [];
     service.getDocuments().subscribe((value) => (documents = value));
     flushList([
-      { uuid: '1', displayName: 'Relevé', originalName: 'releve.pdf', uploadedBy: 'Admin User' },
+      { uuid: '1', displayName: 'Relevé', originalName: 'releve.pdf', mimeType: 'application/pdf', uploadedBy: 'Admin User' },
     ]);
 
     expect(documents[0]).toEqual(
-      jasmine.objectContaining({ name: 'Relevé', fileName: 'releve.pdf', uploadedBy: 'Admin User' })
+      jasmine.objectContaining({ name: 'Relevé', fileName: 'releve.pdf', mimeType: 'application/pdf', uploadedBy: 'Admin User' })
     );
   });
 

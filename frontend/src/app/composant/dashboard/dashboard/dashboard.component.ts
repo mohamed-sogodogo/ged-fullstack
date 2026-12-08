@@ -21,11 +21,10 @@ import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
-import { catchError, finalize, map, Observable, of } from 'rxjs';
+import { catchError, finalize, map, Observable, of, Subscription } from 'rxjs';
 import { type Document } from '../../../models/document.model';
 import { CategoryColorPipe } from '../../../shared/pipes/category-color.pipe';
 import { FormatDatePipe } from '../../../shared/pipes/format-date.pipe';
-import { getMimeType } from '../../../shared/utils/mime-type.util';
 import { DocumentsPreviewComponent } from '../../documents/documents-preview/documents-preview.component';
 import { SendEmailComponent } from '../../documents/documents-send-email/send-email.component';
 import { DashboardService, type Stats } from '../dashboard.service';
@@ -74,6 +73,7 @@ export class DashboardComponent implements OnInit {
   previewFileName = '';
   previewFileType = '';
   previewFileSize = 0;
+  private previewRequest?: Subscription;
 
   showEmailModal = false;
   sendingEmail = false;
@@ -99,14 +99,15 @@ export class DashboardComponent implements OnInit {
   previewDocument(doc: Document): void {
     if (!doc.id) return;
 
-    this.documentService
+    // Seul le dernier aperçu demandé doit s'ouvrir.
+    this.previewRequest?.unsubscribe();
+    this.previewRequest = this.documentService
       .getDocumentBlob(doc.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((blob) => {
-        const mimeType = getMimeType(doc.type);
-        this.previewFile = new File([blob], doc.name, { type: mimeType });
+        this.previewFile = new File([blob], doc.fileName, { type: doc.mimeType });
         this.previewFileName = doc.name;
-        this.previewFileType = mimeType;
+        this.previewFileType = doc.mimeType;
         this.previewFileSize = doc.size;
         this.showPreview = true;
         this.cdr.markForCheck();

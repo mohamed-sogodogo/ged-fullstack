@@ -124,6 +124,7 @@ export class DocumentService {
       name,
       fileName: firstOf<string>(apiDoc?.originalName, apiDoc?.fileName) ?? name,
       type: getFileTypeFromMime(mime),
+      mimeType: mime,
       size,
       uploadDate: new Date(created),
       lastModified: new Date(updated),

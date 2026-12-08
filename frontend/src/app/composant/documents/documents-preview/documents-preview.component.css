@@ -41,11 +41,6 @@
   display: flex; flex-direction: column; align-items: center;
   gap: 1.5rem; color: #64748b; padding: 2rem;
 }
-.loading-detail {
-  font-size: 0.875rem; color: #94a3b8;
-  font-style: italic; margin: 0;
-}
-
 /* ==== ERROR STATE ==== */
 .preview-error {
   display: flex; flex-direction: column; align-items: center;

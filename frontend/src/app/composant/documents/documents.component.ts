@@ -16,6 +16,7 @@ import {
   of,
   startWith,
   Subject,
+  Subscription,
   switchMap,
   tap,
 } from 'rxjs';
@@ -24,7 +25,6 @@ import { CategoryColorPipe } from '../../shared/pipes/category-color.pipe';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import { FormatDatePipe } from '../../shared/pipes/format-date.pipe';
 import { DOCUMENT_CATEGORIES } from '../../shared/utils/document-categories.util';
-import { getMimeType } from '../../shared/utils/mime-type.util';
 import { DocumentsPreviewComponent } from './documents-preview/documents-preview.component';
 import { SendEmailComponent } from './documents-send-email/send-email.component';
 import { DocumentService, type DocumentPage } from './documents.service';
@@ -102,6 +102,7 @@ export class DocumentsComponent implements OnInit {
   previewFileName = '';
   previewFileType = '';
   previewFileSize = 0;
+  private previewRequest?: Subscription;
 
   showEmailModal = false;
   sendingEmail = false;
@@ -183,7 +184,7 @@ export class DocumentsComponent implements OnInit {
 
   downloadDocument(doc: Document): void {
     if (doc.id) {
-      this.documentService.downloadDocument(doc.id, doc.name);
+      this.documentService.downloadDocument(doc.id, doc.fileName);
     }
   }
 
@@ -207,14 +208,15 @@ export class DocumentsComponent implements OnInit {
   previewDocument(doc: Document): void {
     if (!doc.id) return;
 
-    this.documentService
+    // Seul le dernier aperçu demandé doit s'ouvrir.
+    this.previewRequest?.unsubscribe();
+    this.previewRequest = this.documentService
       .getDocumentBlob(doc.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((blob) => {
-        const mimeType = getMimeType(doc.type);
-        this.previewFile = new File([blob], doc.name, { type: mimeType });
+        this.previewFile = new File([blob], doc.fileName, { type: doc.mimeType });
         this.previewFileName = doc.name;
-        this.previewFileType = mimeType;
+        this.previewFileType = doc.mimeType;
         this.previewFileSize = doc.size;
         this.showPreview = true;
         this.cdr.markForCheck();
