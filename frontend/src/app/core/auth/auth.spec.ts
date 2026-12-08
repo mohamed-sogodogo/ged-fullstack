@@ -117,6 +117,23 @@ describe('Connexion', () => {
     expect(TestBed.inject(AuthService).user()).toBeNull();
   });
 
+  it('se reconnecte du premier coup après une session expirée', async () => {
+    localStorage.setItem('ged_session', JSON.stringify(session()));
+    const harness = await RouterTestingHarness.create('/documents');
+
+    jasmine.clock().install().mockDate(new Date(Date.now() + 2 * HOUR));
+    try {
+      await harness.navigateByUrl('/login');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+    expect(url()).toBe('/login');
+    expect(TestBed.inject(AuthService).user()).toBeNull();
+
+    submit(harness);
+    expect(http.expectOne('/api/auth/login').request.headers.has('Authorization')).toBeFalse();
+  });
+
   it('ignore une session illisible', () => {
     localStorage.setItem('ged_session', '{cassé');
     expect(TestBed.inject(AuthService).user()).toBeNull();

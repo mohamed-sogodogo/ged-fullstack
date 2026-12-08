@@ -12,5 +12,11 @@ export const authGuard: CanActivateFn = (_route, state) => {
 };
 
 /** Évite la page de connexion à un utilisateur déjà connecté. */
-export const loginGuard: CanActivateFn = () =>
-  !inject(AuthService).isAuthenticated() || inject(Router).createUrlTree(['/dashboard']);
+export const loginGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (auth.isAuthenticated()) return inject(Router).createUrlTree(['/dashboard']);
+
+  // Un jeton expiré, joint à la demande de connexion, la ferait refuser.
+  auth.clear();
+  return true;
+};
