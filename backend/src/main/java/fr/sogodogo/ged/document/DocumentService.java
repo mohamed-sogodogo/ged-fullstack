@@ -92,7 +92,7 @@ public class DocumentService {
 
     @Transactional
     public void delete(UUID uuid, User user) {
-        Document document = require(uuid);
+        Document document = documents.findForDeletionByUuid(uuid).orElseThrow(DocumentService::notFound);
         if (!document.canBeDeletedBy(user)) {
             throw new ApiException(
                     HttpStatus.FORBIDDEN,

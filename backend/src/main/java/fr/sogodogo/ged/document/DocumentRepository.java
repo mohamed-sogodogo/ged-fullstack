@@ -1,5 +1,6 @@
 package fr.sogodogo.ged.document;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface DocumentRepository extends JpaRepository<Document, Long> {
@@ -28,6 +30,10 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
     Page<Document> search(String pattern, String category, Pageable pageable);
 
     Optional<Document> findByUuid(UUID uuid);
+
+    /** Une suppression simultanée attend la fin de la première, puis ne trouve plus rien. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Document> findForDeletionByUuid(UUID uuid);
 
     List<Document> findByUuidIn(Collection<UUID> uuids);
 

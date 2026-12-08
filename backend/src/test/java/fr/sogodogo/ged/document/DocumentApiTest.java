@@ -19,8 +19,11 @@ import fr.sogodogo.ged.auth.Role;
 import fr.sogodogo.ged.auth.User;
 import fr.sogodogo.ged.storage.FileStorage;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -237,6 +240,24 @@ class DocumentApiTest {
         assertThat(count()).isZero();
         assertThat(isStored(key)).isFalse();
         remove(first, alice).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void reportsAMissingDocumentWhenSeveralPeopleDeleteItAtOnce() throws Exception {
+        try (var executor = Executors.newFixedThreadPool(6)) {
+            for (int round = 0; round < 5; round++) {
+                UUID uuid = create("Partagé " + round);
+                Callable<Integer> deletion =
+                        () -> remove(uuid, alice).andReturn().getResponse().getStatus();
+
+                List<Integer> statuses = new ArrayList<>();
+                for (var result : executor.invokeAll(Collections.nCopies(6, deletion))) {
+                    statuses.add(result.get());
+                }
+
+                assertThat(statuses).containsExactlyInAnyOrder(204, 404, 404, 404, 404, 404);
+            }
+        }
     }
 
     @Test
