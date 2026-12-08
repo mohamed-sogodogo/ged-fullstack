@@ -34,6 +34,12 @@ interface DocumentToUpload {
   folderPath?: string;
 }
 
+interface FolderFile {
+  file: File;
+  /** Chemin dans le dossier, par exemple « Banque/2026/releve.pdf ». */
+  path: string;
+}
+
 @Component({
   selector: 'app-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -158,51 +164,43 @@ export class UploadComponent {
   }
 
   private async handleFolderDrop(items: DataTransferItemList): Promise<void> {
-    const files: File[] = [];
+    // Lues avant toute attente : le navigateur vide `items` dès la fin de l'évènement.
+    const entries = Array.from(items)
+      .map((item) => item.webkitGetAsEntry())
+      .filter((entry) => entry !== null);
 
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      if (item.kind === 'file') {
-        const entry = item.webkitGetAsEntry();
-        if (entry) {
-          await this.traverseFileTree(entry, files);
-        }
+    try {
+      const files = (await Promise.all(entries.map((entry) => this.readEntry(entry)))).flat();
+      const accepted = files.filter(({ file }) => this.isValidFileType(file));
+      if (accepted.length > 0) {
+        this.processFolderFiles(accepted);
+      } else {
+        this.message.warning('Aucun fichier accepté dans ce dossier');
       }
-    }
-
-    if (files.length > 0) {
-      this.processFolderFiles(files);
-      this.cdr.markForCheck();
+    } catch {
+      this.message.error('Impossible de lire ce dossier');
     }
   }
 
-  private async traverseFileTree(
-    item: any,
-    files: File[],
-    path = ''
-  ): Promise<void> {
-    return new Promise((resolve) => {
-      if (item.isFile) {
-        item.file((file: File) => {
-          if (this.isValidFileType(file)) {
-            const fileWithPath = new File([file], file.name, {
-              type: file.type,
-            });
-            (fileWithPath as any).webkitRelativePath = path + file.name;
-            files.push(fileWithPath);
-          }
-          resolve();
-        });
-      } else if (item.isDirectory) {
-        const dirReader = item.createReader();
-        dirReader.readEntries(async (entries: any[]) => {
-          for (const entry of entries) {
-            await this.traverseFileTree(entry, files, path + item.name + '/');
-          }
-          resolve();
-        });
-      }
-    });
+  private async readEntry(entry: FileSystemEntry, parent = ''): Promise<FolderFile[]> {
+    const path = parent + entry.name;
+    if (entry.isFile) {
+      const file = await new Promise<File>((resolve, reject) =>
+        (entry as FileSystemFileEntry).file(resolve, reject)
+      );
+      return [{ file, path }];
+    }
+
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    const files: FolderFile[] = [];
+    // Chrome rend 100 entrées au plus par appel, puis une liste vide.
+    while (true) {
+      const entries = await new Promise<FileSystemEntry[]>((resolve, reject) =>
+        reader.readEntries(resolve, reject)
+      );
+      if (entries.length === 0) return files;
+      for (const child of entries) files.push(...(await this.readEntry(child, `${path}/`)));
+    }
   }
 
   onFileSelected(event: any): void {
@@ -214,31 +212,27 @@ export class UploadComponent {
   }
 
   onFolderSelected(event: any): void {
-    const files = event.target.files;
-    if (files && files.length > 0) {
-      this.processFolderFiles(Array.from(files));
-    }
+    const files: File[] = Array.from(event.target.files ?? []);
+    this.processFolderFiles(files.map((file) => ({ file, path: file.webkitRelativePath })));
     event.target.value = '';
   }
 
-  private processFolderFiles(files: File[]): void {
+  private processFolderFiles(files: FolderFile[]): void {
     if (files.length === 0) return;
 
-    const firstFile = files[0];
-    const pathParts = firstFile.webkitRelativePath?.split('/') || [firstFile.name];
-    this.selectedFolderName = pathParts[0] || 'Dossier sélectionné';
+    this.selectedFolderName = files[0].path.split('/')[0] || 'Dossier sélectionné';
 
     this.documentsToUpload = [];
     this.bulkCategory = '';
     this.bulkTags = '';
-    files.forEach((file) => {
+    files.forEach(({ file, path }) => {
       if (this.isValidFile(file)) {
-        this.addDocumentFromFile(file, file.webkitRelativePath);
+        this.addDocumentFromFile(file, path);
       }
     });
 
     this.message.success(
-      `${files.length} fichier(s) ajouté(s) depuis le dossier "${this.selectedFolderName}"`
+      `${this.documentsToUpload.length} fichier(s) ajouté(s) depuis le dossier "${this.selectedFolderName}"`
     );
     this.cdr.markForCheck();
   }

@@ -3,6 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { of, throwError } from 'rxjs';
 import { DocumentService } from '../documents.service';
 import { UploadComponent } from './upload.component';
@@ -55,6 +56,65 @@ describe('UploadComponent', () => {
     upload.calls.reset();
     await component.uploadAllDocuments();
     expect(upload.calls.allArgs().map(([file]) => file.name)).toEqual(['releve-b.pdf']);
+  });
+
+  describe('avec un dossier glissé', () => {
+    const fileEntry = (name: string, type = 'application/pdf') => ({
+      isFile: true,
+      name,
+      file: (found: (file: File) => void) => found(new File([name], name, { type })),
+    });
+
+    /** Comme Chrome, rend les entrées par lots de 100, puis une liste vide. */
+    const folderEntry = (name: string, children: unknown[]) => ({
+      isDirectory: true,
+      name,
+      createReader: () => {
+        const left = [...children];
+        return { readEntries: (found: (entries: unknown[]) => void) => found(left.splice(0, 100)) };
+      },
+    });
+
+    async function drop(...entries: unknown[]): Promise<void> {
+      const items = entries.map((entry) => ({ kind: 'file', webkitGetAsEntry: () => entry }));
+      fixture.componentInstance.onDrop({
+        preventDefault: () => {},
+        dataTransfer: { items },
+      } as unknown as DragEvent);
+      items.length = 0; // Le navigateur vide la liste dès la fin de l'évènement.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    const added = () =>
+      fixture.componentInstance.documentsToUpload.map((doc) => `${doc.folderPath}/${doc.file.name}`);
+
+    it('ajoute les fichiers acceptés, sous-dossiers compris', async () => {
+      await drop(
+        folderEntry('Banque', [
+          fileEntry('releve.pdf'),
+          fileEntry('script.exe', 'application/x-msdownload'),
+          folderEntry('2026', [fileEntry('janvier.pdf')]),
+        ])
+      );
+
+      expect(added()).toEqual(['Banque/releve.pdf', 'Banque/2026/janvier.pdf']);
+      expect(fixture.componentInstance.selectedFolderName).toBe('Banque');
+    });
+
+    it('ajoute plusieurs dossiers, même de plus de 100 fichiers', async () => {
+      const many = Array.from({ length: 150 }, (_, i) => fileEntry(`page-${i}.pdf`));
+      await drop(folderEntry('A', many), folderEntry('B', [fileEntry('b.pdf')]));
+
+      expect(added().length).toBe(151);
+      expect(added()).toContain('B/b.pdf');
+    });
+
+    it("prévient quand le dossier ne contient aucun fichier accepté", async () => {
+      const warning = spyOn(TestBed.inject(NzMessageService), 'warning');
+      await drop(folderEntry('Vide', []));
+
+      expect(warning).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('propose un nom lisible pour un fichier accentué', () => {
