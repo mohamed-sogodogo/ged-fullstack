@@ -3,7 +3,7 @@
 Application full stack pour déposer, retrouver, consulter et envoyer des documents.
 
 - **Backend :** Java 25, Spring Boot 4, Spring Security (JWT), Spring Data JPA, PostgreSQL, Flyway
-- **Front :** Angular 21, ng-zorro, RxJS
+- **Front :** Angular 22, ng-zorro, RxJS
 - **Outils :** Docker Compose, Testcontainers, GitHub Actions
 
 ## Lancer la démonstration
@@ -78,7 +78,7 @@ frontend/        application Angular
 
 ## Développer
 
-Prérequis : JDK 25, Node.js 22 et Docker.
+Prérequis : JDK 25, Node.js 22 (22.22.3 ou plus récent) et Docker.
 
 ```bash
 docker compose up -d db mailpit

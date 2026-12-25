@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -32,6 +32,7 @@ import { Document } from '../../../models/document.model';
     NzIconModule,
   ],
   templateUrl: './send-email.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './send-email.component.css',
 })
 export class SendEmailComponent implements OnInit, OnChanges {
