@@ -64,6 +64,12 @@ describe('DocumentsComponent', () => {
     settle();
   }
 
+  it('affiche la loupe dans le champ de recherche', fakeAsync(() => {
+    open();
+    expect(element.querySelector('.filters-card .ant-input-prefix .anticon-search')).not.toBeNull();
+    discardPeriodicTasks();
+  }));
+
   it('annonce tous les documents du serveur et charge la page demandée', fakeAsync(() => {
     open();
     expect(element.querySelector('.results-info')!.textContent).toContain('26');

@@ -17,14 +17,15 @@
   <nz-card class="filters-card">
     <div nz-row [nzGutter]="[16, 16]" nzAlign="middle">
       <div nz-col nzXs="24" nzSm="12" nzMd="8">
-        <nz-input-group nzPrefixIcon="search">
+        <nz-input-wrapper>
+          <nz-icon nzInputPrefix nzType="search" />
           <input
             nz-input
             placeholder="Rechercher un document..."
             [(ngModel)]="searchTerm"
             (ngModelChange)="onSearch()"
           />
-        </nz-input-group>
+        </nz-input-wrapper>
       </div>
 
       <div nz-col nzXs="24" nzSm="12" nzMd="6">
