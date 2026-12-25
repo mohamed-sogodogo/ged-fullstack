@@ -14,7 +14,6 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzListModule } from 'ng-zorro-antd/list';
-import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { Document } from '../../../models/document.model';
 
@@ -29,7 +28,6 @@ import { Document } from '../../../models/document.model';
     NzFormModule,
     NzInputModule,
     NzButtonModule,
-    NzMessageModule,
     NzAlertModule,
     NzListModule,
     NzDividerModule,
