@@ -27,7 +27,9 @@
       <span class="logo-icon">
         <span nz-icon nzType="folder" nzTheme="fill"></span>
       </span>
-      <span class="logo-text" *ngIf="!isCollapsed">GED App</span>
+      @if (!isCollapsed) {
+        <span class="logo-text">GED App</span>
+      }
     </div>
 
     <!-- Bouton de collapse pour desktop -->
@@ -88,35 +90,40 @@
       <nz-avatar nzSize="default" nzIcon="user" class="user-avatar">
       </nz-avatar>
 
-      <div class="user-details" *ngIf="!isCollapsed">
-        <div class="user-name" nz-typography *ngIf="currentUser() as user">
-          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+      @if (!isCollapsed) {
+        <div class="user-details">
+          @if (currentUser(); as user) {
+            <div class="user-name" nz-typography>
+              <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+            </div>
+          }
+          @if (currentUser(); as user) {
+            <div class="user-role" nz-typography nzType="secondary">
+              {{ user.role === "admin" ? "Administrateur" : "Utilisateur" }}
+            </div>
+          }
         </div>
-        <div class="user-role" nz-typography nzType="secondary" *ngIf="currentUser() as user">
-          {{ user.role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
-        </div>
-      </div>
+      }
 
-      <button
-        nz-button
-        nzType="text"
-        nzSize="small"
-        class="logout-btn"
-        aria-label="Se déconnecter"
-        *ngIf="!isCollapsed"
-        nz-tooltip
-        nzTooltipTitle="Se déconnecter"
-        (click)="logout()"
-      >
-        <span nz-icon nzType="logout" nzTheme="outline"></span>
-      </button>
+      @if (!isCollapsed) {
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          class="logout-btn"
+          aria-label="Se déconnecter"
+          nz-tooltip
+          nzTooltipTitle="Se déconnecter"
+          (click)="logout()"
+        >
+          <span nz-icon nzType="logout" nzTheme="outline"></span>
+        </button>
+      }
     </div>
   </div>
 </nz-sider>
 
 <!-- Overlay mobile -->
-<div
-  class="mobile-overlay"
-  *ngIf="isMobileOpen"
-  (click)="closeMobileSidebar()"
-></div>
+@if (isMobileOpen) {
+  <div class="mobile-overlay" (click)="closeMobileSidebar()"></div>
+}

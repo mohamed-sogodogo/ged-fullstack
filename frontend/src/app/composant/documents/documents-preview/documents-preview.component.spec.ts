@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import * as icons from '@ant-design/icons-angular/icons';
 import JSZip from 'jszip';
 import { NZ_ICONS } from 'ng-zorro-antd/icon';
@@ -34,7 +33,7 @@ describe('DocumentsPreviewComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DocumentsPreviewComponent],
-      providers: [provideNoopAnimations(), { provide: NZ_ICONS, useValue: Object.values(icons) }],
+      providers: [{ provide: NZ_ICONS, useValue: Object.values(icons) }],
     });
     fixture = TestBed.createComponent(DocumentsPreviewComponent);
     component = fixture.componentInstance;

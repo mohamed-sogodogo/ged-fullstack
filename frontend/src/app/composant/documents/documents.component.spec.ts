@@ -5,7 +5,6 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Document } from '../../models/document.model';
@@ -24,7 +23,6 @@ describe('DocumentsComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([]),
       ],
     });

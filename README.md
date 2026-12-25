@@ -3,7 +3,7 @@
 Application full stack pour déposer, retrouver, consulter et envoyer des documents.
 
 - **Backend :** Java 25, Spring Boot 4, Spring Security (JWT), Spring Data JPA, PostgreSQL, Flyway
-- **Front :** Angular 20, ng-zorro, RxJS
+- **Front :** Angular 21, ng-zorro, RxJS
 - **Outils :** Docker Compose, Testcontainers, GitHub Actions
 
 ## Lancer la démonstration

@@ -146,10 +146,6 @@ export class DashboardComponent implements OnInit {
     return this.selectedDocuments.some((d) => d.id === doc.id);
   }
 
-  trackById(_index: number, doc: Document): string {
-    return doc.id;
-  }
-
   handleSendEmail(emailData: {
     recipient: string;
     subject: string;

@@ -42,7 +42,7 @@ import { NzSpaceModule } from 'ng-zorro-antd/space';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzCardModule } from 'ng-zorro-antd/card';
-import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
+import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 
 const SEARCH_DELAY_MS = 300;
@@ -71,7 +71,7 @@ const SEARCH_DELAY_MS = 300;
     NzTypographyModule,
     NzGridModule,
     NzCardModule,
-    NzDropDownModule,
+    NzDropdownModule,
     NzMenuModule,
   ],
   templateUrl: './documents.component.html',
@@ -107,10 +107,6 @@ export class DocumentsComponent implements OnInit {
   showEmailModal = false;
   sendingEmail = false;
   selectedDocuments: Document[] = [];
-
-  trackById(_index: number, doc: Document): string {
-    return doc.id;
-  }
 
   ngOnInit(): void {
     const searchTyped$ = this.searchInput$.pipe(
