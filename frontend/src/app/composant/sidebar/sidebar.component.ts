@@ -8,7 +8,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzSpaceModule } from 'ng-zorro-antd/space';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -27,7 +27,7 @@ import { AuthService } from '../../core/auth/auth.service';
     NzDividerModule,
     NzSpaceModule,
     NzButtonModule,
-    NzToolTipModule,
+    NzTooltipModule,
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
