@@ -2,7 +2,6 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -36,7 +35,6 @@ describe('Connexion', () => {
       providers: [
         provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideRouter([
           { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
           { path: 'dashboard', component: PageComponent, canActivate: [authGuard] },

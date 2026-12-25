@@ -14,31 +14,26 @@
       <div class="documents-section">
         <h3>Document(s) à envoyer</h3>
 
-        <div
-          *ngIf="
-            selectedDocuments && selectedDocuments.length > 0;
-            else noDocuments
-          "
-          class="documents-list"
-        >
-          <div *ngFor="let doc of selectedDocuments" class="document-item">
-            <span
-              nz-icon
-              nzType="file-text"
-              nzTheme="outline"
-              class="doc-icon"
-            ></span>
-
-            <div class="doc-info">
-              <strong>{{ doc.name }}</strong>
-              <span class="doc-size">{{ formatFileSize(doc.size) }}</span>
-            </div>
+        @if (selectedDocuments && selectedDocuments.length > 0) {
+          <div class="documents-list">
+            @for (doc of selectedDocuments; track doc.id) {
+              <div class="document-item">
+                <span
+                  nz-icon
+                  nzType="file-text"
+                  nzTheme="outline"
+                  class="doc-icon"
+                ></span>
+                <div class="doc-info">
+                  <strong>{{ doc.name }}</strong>
+                  <span class="doc-size">{{ formatFileSize(doc.size) }}</span>
+                </div>
+              </div>
+            }
           </div>
-        </div>
-
-        <ng-template #noDocuments>
+        } @else {
           <p>Aucun document sélectionné</p>
-        </ng-template>
+        }
 
         <div class="size-info">
           Taille totale: <strong>{{ formatFileSize(getTotalSize()) }}</strong>

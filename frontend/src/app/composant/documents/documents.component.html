@@ -35,19 +35,19 @@
           nzAllowClear
           style="width: 100%"
         >
-          <nz-option
-            *ngFor="let category of categories"
-            [nzValue]="category"
-            [nzLabel]="category"
-          ></nz-option>
+          @for (category of categories; track category) {
+            <nz-option [nzValue]="category" [nzLabel]="category"></nz-option>
+          }
         </nz-select>
       </div>
 
       <div nz-col nzXs="24" nzSm="24" nzMd="10">
         <div class="results-info">
-          <span nz-typography nzType="secondary" *ngIf="!loadFailed">
-            {{ total }} document(s) trouvé(s)
-          </span>
+          @if (!loadFailed) {
+            <span nz-typography nzType="secondary">
+              {{ total }} document(s) trouvé(s)
+            </span>
+          }
         </div>
       </div>
     </div>
@@ -113,135 +113,125 @@
 
       <!-- Corps du tableau -->
       <tbody>
-        <tr *ngFor="let doc of documentsTable.data; trackBy: trackById">
-          <!-- Colonne Document -->
-          <td nzLeft>
-            <div class="document-info">
-              <div class="document-icon" [ngClass]="getFileIconClass(doc.type)">
-                <span
-                  nz-icon
-                  nzType="file-text"
-                  nzTheme="outline"
-                  *ngIf="doc.type === 'PDF'"
-                ></span>
-                <span
-                  nz-icon
-                  nzType="file-word"
-                  nzTheme="outline"
-                  *ngIf="doc.type === 'DOC'"
-                ></span>
-                <span
-                  nz-icon
-                  nzType="file-excel"
-                  nzTheme="outline"
-                  *ngIf="doc.type === 'XLS'"
-                ></span>
-                <span
-                  nz-icon
-                  nzType="picture"
-                  nzTheme="outline"
-                  *ngIf="['JPG', 'PNG'].includes(doc.type)"
-                ></span>
-                <span
-                  nz-icon
-                  nzType="file"
-                  nzTheme="outline"
-                  *ngIf="!['PDF', 'DOC', 'XLS', 'JPG', 'PNG'].includes(doc.type)"
-                ></span>
-              </div>
-              <div class="document-details">
-                <div class="document-name">
-                  {{ doc.name }}
+        @for (doc of documentsTable.data; track doc.id) {
+          <tr>
+            <!-- Colonne Document -->
+            <td nzLeft>
+              <div class="document-info">
+                <div
+                  class="document-icon"
+                  [ngClass]="getFileIconClass(doc.type)"
+                >
+                  @if (doc.type === "PDF") {
+                    <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                  }
+                  @if (doc.type === "DOC") {
+                    <span nz-icon nzType="file-word" nzTheme="outline"></span>
+                  }
+                  @if (doc.type === "XLS") {
+                    <span nz-icon nzType="file-excel" nzTheme="outline"></span>
+                  }
+                  @if (["JPG", "PNG"].includes(doc.type)) {
+                    <span nz-icon nzType="picture" nzTheme="outline"></span>
+                  }
+                  @if (
+                    !["PDF", "DOC", "XLS", "JPG", "PNG"].includes(doc.type)
+                  ) {
+                    <span nz-icon nzType="file" nzTheme="outline"></span>
+                  }
                 </div>
-                <div class="document-filename">{{ doc.fileName }}</div>
+                <div class="document-details">
+                  <div class="document-name">
+                    {{ doc.name }}
+                  </div>
+                  <div class="document-filename">{{ doc.fileName }}</div>
+                </div>
               </div>
-            </div>
-          </td>
-
-          <!-- Colonne Catégorie -->
-          <td>
-            <nz-tag [nzColor]="doc.category | categoryColor">
-              {{ doc.category || 'Non classé' }}
-            </nz-tag>
-          </td>
-
-          <!-- Colonne Date -->
-          <td>
-            <div class="date-info">
-              <span
-                nz-icon
-                nzType="calendar"
-                nzTheme="outline"
-                class="date-icon"
-              ></span>
-              <span>{{ doc.uploadDate | formatDate }}</span>
-            </div>
-          </td>
-
-          <!-- Colonne Taille -->
-          <td>
-            <span class="file-size">{{ doc.size | fileSize }}</span>
-          </td>
-
-          <!-- Colonne Utilisateur -->
-          <td>
-            <div class="user-info">
-              <span
-                nz-icon
-                nzType="user"
-                nzTheme="outline"
-                class="user-icon"
-              ></span>
-              <span>{{ doc.uploadedBy }}</span>
-            </div>
-          </td>
-
-          <!-- Colonne Actions -->
-          <td nzRight>
-            <button
-              nz-button
-              nzType="text"
-              nzSize="small"
-              nz-dropdown
-              [nzDropdownMenu]="menu"
-              nzPlacement="bottomRight"
-            >
-              <span nz-icon nzType="ellipsis" nzTheme="outline"></span>
-            </button>
-            <nz-dropdown-menu #menu="nzDropdownMenu">
-              <ul nz-menu>
-                <li nz-menu-item (click)="previewDocument(doc)">
-                  <span nz-icon nzType="eye" nzTheme="outline"></span>
-                  <span>Voir</span>
-                </li>
-                <li nz-menu-item (click)="downloadDocument(doc)">
-                  <span nz-icon nzType="download" nzTheme="outline"></span>
-                  <span>Télécharger</span>
-                </li>
-                <li nz-menu-item (click)="openEmailModal(doc)">
-                  <span nz-icon nzType="mail" nzTheme="outline"></span>
-                  <span>Envoyer par email</span>
-                </li>
-                <li nz-menu-divider></li>
-                <li nz-menu-item nzDanger (click)="deleteDocument(doc)">
-                  <span nz-icon nzType="delete" nzTheme="outline"></span>
-                  <span>Supprimer</span>
-                </li>
-              </ul>
-            </nz-dropdown-menu>
-          </td>
-        </tr>
+            </td>
+            <!-- Colonne Catégorie -->
+            <td>
+              <nz-tag [nzColor]="doc.category | categoryColor">
+                {{ doc.category || "Non classé" }}
+              </nz-tag>
+            </td>
+            <!-- Colonne Date -->
+            <td>
+              <div class="date-info">
+                <span
+                  nz-icon
+                  nzType="calendar"
+                  nzTheme="outline"
+                  class="date-icon"
+                ></span>
+                <span>{{ doc.uploadDate | formatDate }}</span>
+              </div>
+            </td>
+            <!-- Colonne Taille -->
+            <td>
+              <span class="file-size">{{ doc.size | fileSize }}</span>
+            </td>
+            <!-- Colonne Utilisateur -->
+            <td>
+              <div class="user-info">
+                <span
+                  nz-icon
+                  nzType="user"
+                  nzTheme="outline"
+                  class="user-icon"
+                ></span>
+                <span>{{ doc.uploadedBy }}</span>
+              </div>
+            </td>
+            <!-- Colonne Actions -->
+            <td nzRight>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nz-dropdown
+                [nzDropdownMenu]="menu"
+                nzPlacement="bottomRight"
+              >
+                <span nz-icon nzType="ellipsis" nzTheme="outline"></span>
+              </button>
+              <nz-dropdown-menu #menu="nzDropdownMenu">
+                <ul nz-menu>
+                  <li nz-menu-item (click)="previewDocument(doc)">
+                    <span nz-icon nzType="eye" nzTheme="outline"></span>
+                    <span>Voir</span>
+                  </li>
+                  <li nz-menu-item (click)="downloadDocument(doc)">
+                    <span nz-icon nzType="download" nzTheme="outline"></span>
+                    <span>Télécharger</span>
+                  </li>
+                  <li nz-menu-item (click)="openEmailModal(doc)">
+                    <span nz-icon nzType="mail" nzTheme="outline"></span>
+                    <span>Envoyer par email</span>
+                  </li>
+                  <li nz-menu-divider></li>
+                  <li nz-menu-item nzDanger (click)="deleteDocument(doc)">
+                    <span nz-icon nzType="delete" nzTheme="outline"></span>
+                    <span>Supprimer</span>
+                  </li>
+                </ul>
+              </nz-dropdown-menu>
+            </td>
+          </tr>
+        }
       </tbody>
     </nz-table>
 
     <!-- État vide personnalisé -->
     <ng-template #emptyTemplate>
-      <nz-empty
-        *ngIf="!loading"
-        nzNotFoundImage="simple"
-        [nzNotFoundContent]="loadFailed ? 'Documents indisponibles' : 'Aucun document trouvé'"
-        [nzNotFoundFooter]="loadFailed ? retryFooter : emptyFooter"
-      ></nz-empty>
+      @if (!loading) {
+        <nz-empty
+          nzNotFoundImage="simple"
+          [nzNotFoundContent]="
+            loadFailed ? 'Documents indisponibles' : 'Aucun document trouvé'
+          "
+          [nzNotFoundFooter]="loadFailed ? retryFooter : emptyFooter"
+        ></nz-empty>
+      }
       <ng-template #retryFooter>
         <button nz-button (click)="onPageChange(page)">Réessayer</button>
       </ng-template>

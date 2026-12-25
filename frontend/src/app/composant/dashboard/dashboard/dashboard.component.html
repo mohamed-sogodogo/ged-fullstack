@@ -6,74 +6,75 @@
     </p>
   </div>
 
-  <ng-container *ngIf="statsResult$ | async as result">
-    <div nz-row [nzGutter]="[16, 16]" *ngIf="result.stats as stats; else statsUnavailable">
-      <div nz-col nzXs="24" nzSm="12" nzMd="6">
-        <nz-card class="stat-card">
-          <nz-statistic
-            nzTitle="Total Documents"
-            [nzValue]="stats.totalDocuments"
-          >
-            <span
-              nz-icon
-              nzType="file-text"
-              nzTheme="outline"
-              class="stat-icon blue"
-            ></span>
-          </nz-statistic>
-        </nz-card>
+  @if (statsResult$ | async; as result) {
+    @if (result.stats; as stats) {
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+          <nz-card class="stat-card">
+            <nz-statistic
+              nzTitle="Total Documents"
+              [nzValue]="stats.totalDocuments"
+            >
+              <span
+                nz-icon
+                nzType="file-text"
+                nzTheme="outline"
+                class="stat-icon blue"
+              ></span>
+            </nz-statistic>
+          </nz-card>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+          <nz-card class="stat-card">
+            <nz-statistic
+              nzTitle="Dernière mise à jour"
+              [nzValue]="(lastUpdate$ | async | formatDate) || 'Aucune'"
+            >
+              <span
+                nz-icon
+                nzType="calendar"
+                nzTheme="outline"
+                class="stat-icon green"
+              ></span>
+            </nz-statistic>
+          </nz-card>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+          <nz-card class="stat-card">
+            <nz-statistic nzTitle="Utilisateurs" [nzValue]="stats.usersCount">
+              <span
+                nz-icon
+                nzType="team"
+                nzTheme="outline"
+                class="stat-icon purple"
+              ></span>
+            </nz-statistic>
+          </nz-card>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+          <nz-card class="stat-card">
+            <nz-statistic
+              nzTitle="Dépôts récents"
+              [nzValue]="stats.recentDocuments"
+            >
+              <span
+                nz-icon
+                nzType="clock-circle"
+                nzTheme="outline"
+                class="stat-icon orange"
+              ></span>
+            </nz-statistic>
+          </nz-card>
+        </div>
       </div>
-
-      <div nz-col nzXs="24" nzSm="12" nzMd="6">
-        <nz-card class="stat-card">
-          <nz-statistic
-            nzTitle="Dernière mise à jour"
-            [nzValue]="(lastUpdate$ | async | formatDate) || 'Aucune'"
-          >
-            <span
-              nz-icon
-              nzType="calendar"
-              nzTheme="outline"
-              class="stat-icon green"
-            ></span>
-          </nz-statistic>
-        </nz-card>
-      </div>
-
-      <div nz-col nzXs="24" nzSm="12" nzMd="6">
-        <nz-card class="stat-card">
-          <nz-statistic nzTitle="Utilisateurs" [nzValue]="stats.usersCount">
-            <span
-              nz-icon
-              nzType="team"
-              nzTheme="outline"
-              class="stat-icon purple"
-            ></span>
-          </nz-statistic>
-        </nz-card>
-      </div>
-
-      <div nz-col nzXs="24" nzSm="12" nzMd="6">
-        <nz-card class="stat-card">
-          <nz-statistic
-            nzTitle="Dépôts récents"
-            [nzValue]="stats.recentDocuments"
-          >
-            <span
-              nz-icon
-              nzType="clock-circle"
-              nzTheme="outline"
-              class="stat-icon orange"
-            ></span>
-          </nz-statistic>
-        </nz-card>
-      </div>
-    </div>
-
-    <ng-template #statsUnavailable>
-      <nz-alert nzType="warning" nzShowIcon nzMessage="Statistiques indisponibles"></nz-alert>
-    </ng-template>
-  </ng-container>
+    } @else {
+      <nz-alert
+        nzType="warning"
+        nzShowIcon
+        nzMessage="Statistiques indisponibles"
+      ></nz-alert>
+    }
+  }
 
   <nz-divider></nz-divider>
 
@@ -138,21 +139,22 @@
         <div class="header-left">
           <h2 nz-typography>Documents récents</h2>
 
-          <div class="selection-info" *ngIf="selectedDocuments.length > 0">
-            <span class="selected-count">
-              {{ selectedDocuments.length }} sélectionné(s)
-            </span>
-
-            <button
-              nz-button
-              nzType="primary"
-              nzSize="small"
-              (click)="openEmailModal()"
-            >
-              <span nz-icon nzType="mail" nzTheme="outline"></span>
-              Envoyer par email
-            </button>
-          </div>
+          @if (selectedDocuments.length > 0) {
+            <div class="selection-info">
+              <span class="selected-count">
+                {{ selectedDocuments.length }} sélectionné(s)
+              </span>
+              <button
+                nz-button
+                nzType="primary"
+                nzSize="small"
+                (click)="openEmailModal()"
+              >
+                <span nz-icon nzType="mail" nzTheme="outline"></span>
+                Envoyer par email
+              </button>
+            </div>
+          }
         </div>
 
         <button nz-button nzType="link" [routerLink]="['/documents']">
@@ -170,8 +172,7 @@
       >
         <thead>
           <tr>
-            <th nzWidth="40px">
-            </th>
+            <th nzWidth="40px"></th>
             <th>Titre</th>
             <th>Catégorie</th>
             <th>Date</th>
@@ -181,48 +182,45 @@
         </thead>
 
         <tbody>
-          <tr *ngFor="let doc of basicTable.data; trackBy: trackById">
-            <td>
-              <input
-                type="checkbox"
-                [checked]="isDocumentSelected(doc)"
-                (change)="onDocumentCheckChange(doc, $event)"
-                style="cursor: pointer"
-              />
-            </td>
-
-            <td>
-              <div class="document-title">
-                <span nz-icon nzType="file-text" nzTheme="outline"></span>
-                <span>{{ doc.name }}</span>
-              </div>
-            </td>
-
-            <td>
-              <nz-tag [nzColor]="doc.category | categoryColor">
-                {{ doc.category || 'Non classé' }}
-              </nz-tag>
-            </td>
-
-            <td>
-              <span nz-icon nzType="calendar" nzTheme="outline"></span>
-              <span class="date-text">{{ doc.uploadDate | formatDate }}</span>
-            </td>
-
-            <td>{{ doc.uploadedBy }}</td>
-
-            <td>
-              <button
-                nz-button
-                nzType="link"
-                nzSize="small"
-                (click)="previewDocument(doc)"
-              >
-                <span nz-icon nzType="eye" nzTheme="outline"></span>
-                Voir
-              </button>
-            </td>
-          </tr>
+          @for (doc of basicTable.data; track doc.id) {
+            <tr>
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="isDocumentSelected(doc)"
+                  (change)="onDocumentCheckChange(doc, $event)"
+                  style="cursor: pointer"
+                />
+              </td>
+              <td>
+                <div class="document-title">
+                  <span nz-icon nzType="file-text" nzTheme="outline"></span>
+                  <span>{{ doc.name }}</span>
+                </div>
+              </td>
+              <td>
+                <nz-tag [nzColor]="doc.category | categoryColor">
+                  {{ doc.category || "Non classé" }}
+                </nz-tag>
+              </td>
+              <td>
+                <span nz-icon nzType="calendar" nzTheme="outline"></span>
+                <span class="date-text">{{ doc.uploadDate | formatDate }}</span>
+              </td>
+              <td>{{ doc.uploadedBy }}</td>
+              <td>
+                <button
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  (click)="previewDocument(doc)"
+                >
+                  <span nz-icon nzType="eye" nzTheme="outline"></span>
+                  Voir
+                </button>
+              </td>
+            </tr>
+          }
         </tbody>
       </nz-table>
     </nz-card>

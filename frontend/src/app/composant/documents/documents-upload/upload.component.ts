@@ -528,11 +528,6 @@ export class UploadComponent {
     return formatFileSize(bytes);
   }
 
-  // Fonction de tracking pour ngFor
-  trackByDocId(index: number, doc: DocumentToUpload): string {
-    return doc.id;
-  }
-
   getFileIconClass(fileType: string): string {
     if (fileType === 'application/pdf') return 'pdf';
     if (fileType.startsWith('image/')) return 'image';
