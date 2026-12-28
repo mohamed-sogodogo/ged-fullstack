@@ -22,6 +22,27 @@ describe('UploadComponent', () => {
     fixture = TestBed.createComponent(UploadComponent);
   });
 
+  it('annonce le nombre de fichiers sélectionnés', () => {
+    const file = new File(['x'], 'releve.pdf', { type: 'application/pdf' });
+    fixture.componentInstance.onFileSelected({ target: { files: [file], value: '' } });
+    fixture.detectChanges();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.files-alert')!;
+    expect(alert.textContent).toContain('1 fichier(s) sélectionné(s)');
+  });
+
+  it('annonce le dossier sélectionné', () => {
+    const component = fixture.componentInstance;
+    const file = new File(['x'], 'releve.pdf', { type: 'application/pdf' });
+    component.onFileSelected({ target: { files: [file], value: '' } });
+    component.selectedFolderName = 'Banque';
+    fixture.detectChanges();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.folder-alert')!;
+    expect(alert.textContent).toContain('Banque');
+    expect(alert.textContent).toContain('1 fichier(s) trouvé(s)');
+  });
+
   it('garde les documents dans la liste quand le dépôt échoue', async () => {
     const component = fixture.componentInstance;
     spyOn(TestBed.inject(DocumentService), 'uploadDocument').and.returnValue(

@@ -119,13 +119,6 @@ export class UploadComponent {
     folderInput?.click();
   }
 
-  clearFolder(): void {
-    this.selectedFolderName = '';
-    this.documentsToUpload = [];
-    this.bulkCategory = '';
-    this.bulkTags = '';
-  }
-
   clearDocuments(): void {
     this.documentsToUpload = [];
     this.bulkCategory = '';

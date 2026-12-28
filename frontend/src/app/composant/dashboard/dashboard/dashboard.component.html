@@ -9,7 +9,7 @@
   @if (statsResult$ | async; as result) {
     @if (result.stats; as stats) {
       <div nz-row [nzGutter]="[16, 16]">
-        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+        <div nz-col nzXs="24" nzSm="12" nzXl="6">
           <nz-card class="stat-card">
             <nz-statistic
               nzTitle="Total Documents"
@@ -24,7 +24,7 @@
             </nz-statistic>
           </nz-card>
         </div>
-        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+        <div nz-col nzXs="24" nzSm="12" nzXl="6">
           <nz-card class="stat-card">
             <nz-statistic
               nzTitle="Dernière mise à jour"
@@ -39,7 +39,7 @@
             </nz-statistic>
           </nz-card>
         </div>
-        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+        <div nz-col nzXs="24" nzSm="12" nzXl="6">
           <nz-card class="stat-card">
             <nz-statistic nzTitle="Utilisateurs" [nzValue]="stats.usersCount">
               <span
@@ -51,7 +51,7 @@
             </nz-statistic>
           </nz-card>
         </div>
-        <div nz-col nzXs="24" nzSm="12" nzMd="6">
+        <div nz-col nzXs="24" nzSm="12" nzXl="6">
           <nz-card class="stat-card">
             <nz-statistic
               nzTitle="Dépôts récents"

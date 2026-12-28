@@ -98,7 +98,7 @@ export class SendEmailComponent implements OnInit, OnChanges {
     }
 
     if (this.emailForm.invalid) {
-      this.emailForm.markAllAsTouched();
+      this.showErrors();
       return;
     }
 
@@ -109,6 +109,14 @@ export class SendEmailComponent implements OnInit, OnChanges {
       subject: formValue.subject,
       message: formValue.message,
       documentIds: this.documentIds,
+    });
+  }
+
+  /** ng-zorro n'affiche une erreur qu'après un changement d'état du champ. */
+  private showErrors(): void {
+    Object.values(this.emailForm.controls).forEach((control) => {
+      control.markAsDirty();
+      control.updateValueAndValidity({ onlySelf: true });
     });
   }
 

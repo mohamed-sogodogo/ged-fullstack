@@ -191,10 +191,10 @@
           <nz-alert
             nzType="info"
             nzShowIcon
-            nzClosable
-            (nzOnClose)="clearFolder()"
+            [nzMessage]="folderMessage"
             class="folder-alert"
-          >
+          />
+          <ng-template #folderMessage>
             <div class="folder-info">
               <span nz-icon nzType="folder" nzTheme="outline"></span>
               <strong>{{ selectedFolderName }}</strong>
@@ -202,16 +202,16 @@
                 >({{ documentsToUpload.length }} fichier(s) trouvé(s))</span
               >
             </div>
-          </nz-alert>
+          </ng-template>
         }
         @if (!selectedFolderName && documentsToUpload.length > 0) {
           <nz-alert
             nzType="success"
             nzShowIcon
-            nzClosable
-            (nzOnClose)="clearDocuments()"
+            [nzMessage]="filesMessage"
             class="files-alert"
-          >
+          />
+          <ng-template #filesMessage>
             <div class="files-info">
               <span nz-icon nzType="file-text" nzTheme="outline"></span>
               <strong
@@ -220,7 +220,7 @@
               >
               <span nz-typography nzType="secondary">Prêt pour le dépôt</span>
             </div>
-          </nz-alert>
+          </ng-template>
         }
       </div>
     }
